@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>Payment Confirmed — Mr. Trashcan</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f8fafc;color:#1e293b;min-height:100dvh;display:flex;align-items:center;justify-content:center}
+.card{background:#fff;border-radius:20px;padding:40px 32px;text-align:center;max-width:420px;width:100%;margin:20px;box-shadow:0 4px 24px rgba(0,0,0,0.08);border:1px solid #e2e8f0}
+.check{width:80px;height:80px;border-radius:50%;background:#d1fae5;display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto 20px;animation:fadeInUp 0.5s ease-out}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+h1{font-size:24px;font-weight:800;margin-bottom:8px;color:#065f46}
+p{font-size:14px;color:#64748b;margin-bottom:20px;line-height:1.6}
+.btn{display:inline-block;width:100%;padding:14px 24px;border-radius:12px;font-weight:700;font-size:15px;text-decoration:none;cursor:pointer;transition:all .15s}
+.btn-primary{background:#059669;color:#fff}.btn-primary:hover{background:#047857}
+.btn-outline{background:#fff;color:#059669;border:2px solid #059669;margin-top:10px}
+.meta{font-size:11px;color:#94a3b8;margin-top:16px;word-break:break-all}
+.spinner{display:inline-block;width:20px;height:20px;border:2px solid #d1fae5;border-top-color:#059669;border-radius:50%;animation:spin 0.6s linear infinite;margin-right:8px;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="check">✅</div>
+  <h1 id="statusTitle">Payment Confirmed!</h1>
+  <p id="statusMsg">Your subscription is now active. We'll handle your trash day from here.</p>
+  <a href="/dashboard" class="btn btn-primary">Go to Dashboard →</a>
+  <a href="/" class="btn btn-outline">Back to Home</a>
+  <p class="meta" id="sessionMeta"></p>
+</div>
+<script>
+// Read session_id from URL for verification display
+var params = new URLSearchParams(window.location.search);
+var sessionId = params.get('session_id');
+if (sessionId) {
+  document.getElementById('sessionMeta').textContent = 'Session: ' + sessionId;
+}
+
+// Store any token passed via URL or localStorage
+var token = params.get('token');
+if (token) {
+  localStorage.setItem('trashcan_token', token);
+}
+
+// If no token in localStorage, try to fetch it from the API
+if (!localStorage.getItem('trashcan_token') && sessionId) {
+  fetch('/api/stripe/verify-session?session_id=' + sessionId)
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (d.ok && d.token) {
+        localStorage.setItem('trashcan_token', d.token);
+        localStorage.setItem('trashcan_account', JSON.stringify(d.account));
+      }
+    })
+    .catch(function() { /* silent */ });
+}
+</script>
+</body>
+</html>

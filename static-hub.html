@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>Mr. Trashcan — Trash Day, Handled.</title>
+<meta name="description" content="Mr. Trashcan takes the hassle out of trash day. We handle taking your bins to the curb and bringing them back — on your schedule."/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#1e293b;background:#fff;line-height:1.5}
+.nav{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:rgba(255,255,255,0.95);backdrop-filter:blur(10px);z-index:10;border-bottom:1px solid #f1f5f9}
+.nav .logo{font-weight:800;font-size:18px;text-decoration:none;color:#1e293b}.nav .logo span{color:#059669}
+.nav-links{display:flex;gap:16px;align-items:center}
+.nav-links a{font-size:13px;font-weight:500;color:#64748b;text-decoration:none}.nav-links a:hover{color:#059669}
+.btn{display:inline-block;padding:10px 20px;border-radius:10px;font-weight:600;font-size:13px;text-decoration:none;transition:all .15s}
+.btn-primary{background:#059669;color:#fff}.btn-primary:hover{background:#047857}
+.btn-outline{color:#059669;border:2px solid #059669}.btn-outline:hover{background:#059669;color:#fff}
+.btn-light{background:#fff;color:#059669}.btn-light:hover{background:#f0fdf4}
+.portal-bar{background:#0f172a;padding:8px 16px;display:flex;gap:6px;justify-content:center;align-items:center;position:sticky;top:57px;z-index:9;overflow-x:auto}
+.portal-bar a{color:#94a3b8;text-decoration:none;font-size:10px;font-weight:600;padding:6px 12px;border-radius:8px;white-space:nowrap;display:flex;align-items:center;gap:4px;transition:all .15s}
+.portal-bar a:hover{background:rgba(255,255,255,0.1);color:#fff}
+.portal-bar a .pb-icon{font-size:13px}
+.portal-bar .pb-label{display:none}@media(min-width:500px){.portal-bar .pb-label{display:inline}}
+.hero{padding:48px 20px 48px;text-align:center;max-width:600px;margin:0 auto}
+.hero .badge{display:inline-block;background:#d1fae5;color:#065f46;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;margin-bottom:16px}
+.hero h1{font-size:36px;font-weight:800;line-height:1.15;margin-bottom:12px;letter-spacing:-.5px}
+.hero h1 span{color:#059669}
+.hero p{font-size:16px;color:#64748b;margin-bottom:24px;max-width:440px;margin-left:auto;margin-right:auto}
+.hero-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.hero-img{margin-top:32px;font-size:80px}
+.features{padding:48px 20px;max-width:900px;margin:0 auto}
+.features h2{text-align:center;font-size:24px;font-weight:700;margin-bottom:32px}
+.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:500px){.feature-grid{grid-template-columns:1fr}}
+.feature{background:#f8fafc;border-radius:16px;padding:24px 20px;text-align:center}
+.feature .icon{font-size:32px;margin-bottom:10px}
+.feature h3{font-size:15px;font-weight:700;margin-bottom:4px}
+.feature p{font-size:12px;color:#64748b}
+.pricing{padding:48px 20px;max-width:900px;margin:0 auto}
+.pricing h2{text-align:center;font-size:24px;font-weight:700;margin-bottom:8px}
+.pricing .sub{text-align:center;font-size:13px;color:#64748b;margin-bottom:24px}
+.plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:600px){.plan-grid{grid-template-columns:1fr}}
+.plan{background:#fff;border:2px solid #e2e8f0;border-radius:16px;padding:24px 18px;text-align:center;transition:all .15s}
+.plan:hover{border-color:#059669;box-shadow:0 4px 20px rgba(5,150,105,0.08)}
+.plan.popular{border-color:#059669;background:#f0fdf4}
+.plan h3{font-size:15px;font-weight:700;margin-bottom:4px}
+.plan .price{font-size:28px;font-weight:800;color:#059669;margin-bottom:2px}
+.plan .price span{font-size:13px;font-weight:400;color:#64748b}
+.plan ul{list-style:none;font-size:12px;color:#64748b;margin:12px 0}
+.plan ul li{padding:3px 0}
+.plan .plan-btn{margin-top:12px}
+.cta{background:linear-gradient(135deg,#064e3b,#059669);color:#fff;text-align:center;padding:48px 20px;margin-top:32px}
+.cta h2{font-size:24px;font-weight:700;margin-bottom:8px}
+.cta p{font-size:14px;color:#a7f3d0;margin-bottom:20px}
+.footer{background:#0f172a;color:#94a3b8;text-align:center;padding:24px 20px;font-size:12px}
+.footer a{color:#6ee7b7;text-decoration:none}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <a href="/" class="logo">Mr.<span>Trashcan</span></a>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#pricing">Pricing</a>
+    <a href="/signin">Sign In</a>
+    <a href="/signup" class="btn btn-primary">Get Started</a>
+  </div>
+</nav>
+<div class="portal-bar">
+  <a href="/admin/signin"><span class="pb-icon">⚙️</span><span class="pb-label">Admin</span></a>
+  <a href="/dispatcher/signin"><span class="pb-icon">📡</span><span class="pb-label">Dispatch</span></a>
+  <a href="/runner/signin"><span class="pb-icon">🏃</span><span class="pb-label">Runner</span></a>
+  <a href="/signin"><span class="pb-icon">👤</span><span class="pb-label">Customer</span></a>
+</div>
+<section class="hero">
+  <div class="badge">📍 Serving Morris, Sussex & Warren County, NJ</div>
+  <h1>Trash day,<br><span>handled.</span></h1>
+  <p>We take your bins to the curb and bring them back. Photo verification, smart reminders, and no more missed pickups.</p>
+  <div class="hero-btns">
+    <a href="/signup" class="btn btn-primary" style="padding:14px 28px;font-size:15px">Get Started</a>
+    <a href="#features" class="btn btn-outline" style="padding:14px 28px;font-size:15px">How It Works</a>
+  </div>
+  <div class="hero-img">🗑️🏠✨</div>
+</section>
+<section class="features" id="features">
+  <h2>Why Mr. Trashcan?</h2>
+  <div class="feature-grid">
+    <div class="feature"><div class="icon">📸</div><h3>Photo Verification</h3><p>See before & after photos of every service</p></div>
+    <div class="feature"><div class="icon">🔔</div><h3>Smart Reminders</h3><p>Never forget trash day again</p></div>
+    <div class="feature"><div class="icon">🏠</div><h3>Multiple Properties</h3><p>Manage all your homes in one place</p></div>
+    <div class="feature"><div class="icon">🔐</div><h3>Gate Code Friendly</h3><p>We handle access codes and HOA rules</p></div>
+  </div>
+</section>
+<section class="pricing" id="pricing">
+  <h2>Simple, transparent pricing</h2>
+  <p class="sub">All plans include photo verification and smart notifications.</p>
+  <div class="plan-grid">
+    <div class="plan">
+      <h3>Can Retrieval</h3>
+      <div class="price">$20<span>/wk</span></div>
+      <ul><li>Curb service</li><li>Photo verification</li><li>Basic notifications</li></ul>
+      <a href="/signup" class="btn btn-outline plan-btn">Select</a>
+    </div>
+    <div class="plan popular">
+      <h3>Back & Forth ⭐</h3>
+      <div class="price">$25<span>/wk</span></div>
+      <ul><li>Everything in Retrieval</li><li>Return to storage</li><li>Gate codes handled</li><li>Priority support</li></ul>
+      <a href="/signup" class="btn btn-primary plan-btn">Select</a>
+    </div>
+    <div class="plan">
+      <h3>Apartment Valet</h3>
+      <div class="price">$20<span>/wk</span></div>
+      <ul><li>Door-to-door pickup</li><li>Evening collection</li><li>Bulk scheduling</li><li>Multi-unit dashboard</li></ul>
+      <a href="/signup" class="btn btn-outline plan-btn">Select</a>
+    </div>
+  </div>
+</section>
+<section class="cta">
+  <h2>Ready to never miss trash day again?</h2>
+  <p>Sign up today and we'll handle the rest.</p>
+  <a href="/signup" class="btn btn-light" style="padding:14px 32px;font-size:15px">Get Started</a>
+</section>
+<footer class="footer">
+  <p>📍 Morris County · Sussex County · Warren County, NJ</p>
+  <p style="margin:6px 0">📞 <a href="tel:+12014860347">(201) 486-0347</a> · ✉️ <a href="mailto:hello@mrtrashcann.com">hello@mrtrashcann.com</a></p>
+  <p>© 2026 Mr. Trashcan · Made with ♻️</p>
+</footer>
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js')}
+</script>
+</body>
+</html>

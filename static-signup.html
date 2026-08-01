@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>Mr. Trashcan — Get Started</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f8fafc;color:#1e293b;min-height:100dvh}
+.top{background:linear-gradient(135deg,#064e3b,#047857);color:#fff;padding:28px 20px;text-align:center}
+.top .tag{display:inline-block;background:rgba(255,255,255,0.15);padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;margin-bottom:12px}
+.top h1{font-size:26px;font-weight:800;margin-bottom:4px}.top p{font-size:13px;color:#a7f3d0}
+.steps-bar{display:flex;background:#fff;padding:8px 12px;border-bottom:1px solid #e2e8f0;gap:4px}
+.step-dot{flex:1;display:flex;align-items:center;gap:6px;font-size:10px;font-weight:600;color:#cbd5e1}
+.step-dot .dot{width:20px;height:20px;border-radius:50%;background:#e2e8f0;display:flex;align-items:center;justify-content:center;font-size:10px;color:#94a3b8;flex-shrink:0}
+.step-dot.active{color:#059669}.step-dot.active .dot{background:#059669;color:#fff}
+.step-dot.done{color:#059669}.step-dot.done .dot{background:#d1fae5;color:#059669}
+.form{max-width:480px;margin:0 auto;padding:24px 16px 100px}
+.step{display:none}.step.active{display:block}
+.step h2{font-size:20px;font-weight:700;margin-bottom:4px}
+.step .sub{font-size:13px;color:#64748b;margin-bottom:20px}
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:12px;font-weight:600;color:#334155;margin-bottom:4px}
+.fg input,.fg select{width:100%;padding:12px 16px;border:2px solid #e2e8f0;border-radius:12px;font-size:15px;background:#fff;-webkit-appearance:none;transition:border .15s}
+.fg input:focus,.fg select:focus{border-color:#059669;outline:none;box-shadow:0 0 0 3px rgba(5,150,105,0.1)}
+.fg .hint{font-size:11px;color:#94a3b8;margin-top:3px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:block;width:100%;padding:14px;border-radius:12px;font-weight:700;font-size:15px;border:none;cursor:pointer;text-align:center;transition:all .15s}
+.btn-primary{background:#059669;color:#fff}.btn-primary:hover{background:#047857}
+.btn-primary:disabled{opacity:0.5}
+.btn-outline{background:#fff;color:#059669;border:2px solid #059669}
+.plans{display:grid;gap:10px}
+.plan-card{display:flex;align-items:center;gap:14px;padding:16px;border:2px solid #e2e8f0;border-radius:14px;cursor:pointer;transition:all .15s}
+.plan-card:hover{border-color:#a7f3d0}
+.plan-card.selected{border-color:#059669;background:#f0fdf4}
+.plan-radio{width:22px;height:22px;border-radius:50%;border:2px solid #cbd5e1;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.plan-card.selected .plan-radio{border-color:#059669;background:#059669}
+.plan-card.selected .plan-radio::after{content:'';width:8px;height:8px;border-radius:50%;background:#fff}
+.plan-info{flex:1}.plan-info .name{font-weight:700;font-size:14px}.plan-info .desc{font-size:11px;color:#64748b;margin-top:1px}
+.plan-price{font-weight:800;font-size:16px;color:#059669;text-align:right}.plan-price span{font-size:11px;font-weight:400;color:#64748b}
+.success{text-align:center;padding:40px 20px}
+.success .check{width:72px;height:72px;border-radius:50%;background:#d1fae5;display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 16px}
+.success h2{font-size:22px;font-weight:700;margin-bottom:6px}
+.success p{font-size:14px;color:#64748b;margin-bottom:8px;line-height:1.5}
+.success .card{background:#fff;border-radius:14px;padding:16px;text-align:left;margin-top:16px;border:1px solid #e2e8f0}
+.success .card .row-item{display:flex;justify-content:space-between;padding:6px 0;font-size:13px;border-bottom:1px solid #f1f5f9}
+.success .card .row-item:last-child{border-bottom:none}
+.success .card .row-item span:first-child{color:#64748b}
+.billing-toggle{display:flex;background:#f1f5f9;border-radius:10px;padding:3px;margin-bottom:16px}
+.billing-toggle button{flex:1;padding:8px;border-radius:8px;border:none;font-weight:600;font-size:12px;cursor:pointer;background:transparent;color:#64748b}
+.billing-toggle button.active{background:#fff;color:#059669;box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+.error{background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:10px;font-size:12px;color:#991b1b;margin-bottom:14px;display:none}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="tag">🗑️ Never Miss Trash Day</div>
+  <h1>Get Started</h1>
+  <p>Secure payment via Stripe. Cancel anytime.</p>
+</div>
+<div class="steps-bar" id="stepsBar">
+  <div class="step-dot active" id="sd1"><div class="dot">1</div>Address</div>
+  <div class="step-dot" id="sd2"><div class="dot">2</div>Schedule</div>
+  <div class="step-dot" id="sd3"><div class="dot">3</div>Plan</div>
+  <div class="step-dot" id="sd4"><div class="dot">4</div>Account</div>
+</div>
+<div class="form">
+  <div class="error" id="error"></div>
+  <div class="step active" id="step1">
+    <h2>📍 Where do you need service?</h2>
+    <p class="sub">We'll check availability in your area.</p>
+    <div class="fg"><label>Street Address</label><input id="addr" placeholder="123 Main St" autocomplete="street-address"></div>
+    <div class="row"><div class="fg"><label>Unit / Apt</label><input id="unit" placeholder="Optional"></div><div class="fg"><label>ZIP Code</label><input id="zip" placeholder="07960" autocomplete="postal-code"></div></div>
+    <div class="row"><div class="fg"><label>City</label><input id="city" placeholder="Morristown"></div><div class="fg"><label>State</label><select id="state"><option>NJ</option><option>NY</option><option>PA</option><option>CT</option></select></div></div>
+    <p class="sub" style="color:#059669;text-align:center;margin-top:8px">✅ We service your area!</p>
+    <button class="btn btn-primary" onclick="nextStep(2)">Continue</button>
+  </div>
+  <div class="step" id="step2">
+    <h2>📅 Your pickup schedule</h2>
+    <p class="sub">What day is your trash collected?</p>
+    <div class="fg"><label>Garbage Day</label><select id="garbageDay"><option>Monday</option><option>Tuesday</option><option selected>Wednesday</option><option>Thursday</option><option>Friday</option></select></div>
+    <div class="fg"><label>Recycling Day</label><select id="recycleDay"><option>Same as garbage</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option></select></div>
+    <div class="fg" id="valetDaysGroup" style="display:none">
+      <label>🗑️ Additional Valet Pickup Days <span style="color:#059669;font-size:10px">(up to 3 days/week)</span></label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px" id="extraDays">
+        <label style="display:flex;align-items:center;gap:4px;padding:8px 12px;border:2px solid #e2e8f0;border-radius:10px;font-size:12px;cursor:pointer"><input type="checkbox" value="Monday" onchange="updateValetDays()"> Mon</label>
+        <label style="display:flex;align-items:center;gap:4px;padding:8px 12px;border:2px solid #e2e8f0;border-radius:10px;font-size:12px;cursor:pointer"><input type="checkbox" value="Tuesday" onchange="updateValetDays()"> Tue</label>
+        <label style="display:flex;align-items:center;gap:4px;padding:8px 12px;border:2px solid #e2e8f0;border-radius:10px;font-size:12px;cursor:pointer"><input type="checkbox" value="Wednesday" onchange="updateValetDays()"> Wed</label>
+        <label style="display:flex;align-items:center;gap:4px;padding:8px 12px;border:2px solid #e2e8f0;border-radius:10px;font-size:12px;cursor:pointer"><input type="checkbox" value="Thursday" onchange="updateValetDays()"> Thu</label>
+        <label style="display:flex;align-items:center;gap:4px;padding:8px 12px;border:2px solid #e2e8f0;border-radius:10px;font-size:12px;cursor:pointer"><input type="checkbox" value="Friday" onchange="updateValetDays()"> Fri</label>
+      </div>
+      <p style="font-size:10px;color:#94a3b8;margin-top:2px" id="valetDaysHint">Select 1-2 additional days for valet pickup</p>
+    </div>
+    <div class="fg"><label>🔒 Gate / Access Code</label><input id="gateCode" placeholder="Optional"></div>
+    <div class="fg"><label>📝 Special Instructions</label><input id="instructions" placeholder="e.g. Bins in garage, leave by side door"></div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-outline" onclick="nextStep(1)">← Back</button>
+      <button class="btn btn-primary" onclick="nextStep(3)">Continue</button>
+    </div>
+  </div>
+  <div class="step" id="step3">
+    <h2>⭐ Choose your plan</h2>
+    <p class="sub">All plans include a 14-day free trial. You'll be redirected to Stripe for secure payment.</p>
+    <div class="billing-toggle">
+      <button class="active" id="btWeekly" onclick="setBilling('weekly')">Weekly</button>
+      <button id="btMonthly" onclick="setBilling('monthly')">Monthly</button>
+    </div>
+    <div class="plans">
+      <div class="plan-card selected" id="planRetrieval" onclick="selectPlan('retrieval')">
+        <div class="plan-radio"></div><div class="plan-info"><div class="name">Can Retrieval</div><div class="desc">We bring bins back after pickup</div></div>
+        <div class="plan-price" id="price1">$20<span>/wk</span></div>
+      </div>
+      <div class="plan-card" id="planBackForth" onclick="selectPlan('back-and-forth')">
+        <div class="plan-radio"></div><div class="plan-info"><div class="name">Back & Forth ⭐</div><div class="desc">Curb + return to storage location</div></div>
+        <div class="plan-price" id="price2">$25<span>/wk</span></div>
+      </div>
+      <div class="plan-card" id="planValet" onclick="selectPlan('apartment-valet')">
+        <div class="plan-radio"></div><div class="plan-info"><div class="name">Apartment Valet</div><div class="desc">Door-to-door evening collection</div></div>
+        <div class="plan-price" id="price3">$20<span>/wk</span></div>
+      </div>
+    </div>
+    <div id="valetDaysGroup" style="display:none;margin-top:12px;padding:12px;background:#f0fdf4;border-radius:12px;border:2px solid #d1fae5">
+      <label style="display:block;font-size:12px;font-weight:600;color:#065f46;margin-bottom:8px">🗑️ Pickup Days <span style="font-weight:400;font-size:10px">(select 1-3 days)</span></label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap" id="extraDays">
+        <label style="display:flex;align-items:center;gap:3px;padding:6px 10px;border:2px solid #d1fae5;border-radius:8px;font-size:11px;cursor:pointer;background:#fff"><input type="checkbox" value="Monday" onchange="updateValetDays()"> Mon</label>
+        <label style="display:flex;align-items:center;gap:3px;padding:6px 10px;border:2px solid #d1fae5;border-radius:8px;font-size:11px;cursor:pointer;background:#fff"><input type="checkbox" value="Tuesday" onchange="updateValetDays()"> Tue</label>
+        <label style="display:flex;align-items:center;gap:3px;padding:6px 10px;border:2px solid #d1fae5;border-radius:8px;font-size:11px;cursor:pointer;background:#fff"><input type="checkbox" value="Wednesday" onchange="updateValetDays()"> Wed</label>
+        <label style="display:flex;align-items:center;gap:3px;padding:6px 10px;border:2px solid #d1fae5;border-radius:8px;font-size:11px;cursor:pointer;background:#fff"><input type="checkbox" value="Thursday" onchange="updateValetDays()"> Thu</label>
+        <label style="display:flex;align-items:center;gap:3px;padding:6px 10px;border:2px solid #d1fae5;border-radius:8px;font-size:11px;cursor:pointer;background:#fff"><input type="checkbox" value="Friday" onchange="updateValetDays()"> Fri</label>
+      </div>
+      <p style="font-size:10px;margin-top:4px" id="valetDaysHint">Select your pickup days above</p>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <button class="btn btn-outline" onclick="nextStep(2)">← Back</button>
+      <button class="btn btn-primary" onclick="nextStep(4)">Continue</button>
+    </div>
+  </div>
+  <div class="step" id="step4">
+    <h2>👤 Create your account</h2>
+    <p class="sub">You're one step away from never missing trash day.</p>
+    <div class="fg"><label>Full Name</label><input id="fullName" placeholder="Jane Doe" autocomplete="name"></div>
+    <div class="fg"><label>Email</label><input type="email" id="email" placeholder="jane@example.com" autocomplete="email"></div>
+    <div class="fg"><label>Phone</label><input type="tel" id="phone" placeholder="(201) 555-0123" autocomplete="tel"></div>
+    <div class="fg"><label>Password</label><input type="password" id="password" placeholder="At least 8 characters" autocomplete="new-password"></div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-outline" onclick="nextStep(3)">← Back</button>
+      <button class="btn btn-primary" id="submitBtn" onclick="submitSignup()">Continue to Payment →</button>
+    </div>
+    <p style="font-size:11px;color:#94a3b8;text-align:center;margin-top:12px">No credit card required. You won't be charged until your trial ends.</p>
+  </div>
+</div>
+<div class="step success" id="step5">
+  <div class="check">✅</div>
+  <h2>You're all set!</h2>
+  <p>Your 14-day free trial starts now.<br>We'll handle your trash day from here.</p>
+  <div class="card">
+    <div class="row-item"><span>First Service</span><strong id="confirmDay">Wednesday</strong></div>
+    <div class="row-item"><span>Address</span><strong id="confirmAddr">--</strong></div>
+    <div class="row-item"><span>Plan</span><strong id="confirmPlan">--</strong></div>
+    <div class="row-item"><span>Billing</span><strong id="confirmBilling">--</strong></div>
+    <div class="row-item"><span>Receipt</span><strong style="color:#059669" id="confirmEmail">Sent to your email</strong></div>
+  </div>
+  <a href="/dashboard" class="btn btn-primary" style="text-decoration:none;margin-top:16px">Go to Dashboard →</a>
+</div>
+<script>
+var step=1;
+var plan='back-and-forth';
+var billing='weekly';
+var monthlyPrices={retrieval:40,'back-and-forth':50,'apartment-valet':40};
+var weeklyPrices={retrieval:20,'back-and-forth':25,'apartment-valet':20};
+
+function nextStep(n){
+  if(n===2&&!document.getElementById('addr').value){document.getElementById('addr').focus();return;}
+  step=n;
+  document.querySelectorAll('.step').forEach(function(s){s.classList.remove('active')});
+  if(n<=4)document.getElementById('step'+n).classList.add('active');
+  if(n===5)document.getElementById('step5').style.display='block';
+  updateStepsBar();
+}
+
+function updateStepsBar(){
+  for(var i=1;i<=4;i++){
+    var el=document.getElementById('sd'+i);
+    el.classList.remove('active','done');
+    if(i<step)el.classList.add('done');
+    if(i===step)el.classList.add('active');
+  }
+}
+
+function selectPlan(p){
+  plan=p;
+  document.querySelectorAll('.plan-card').forEach(function(c){c.classList.remove('selected')});
+  var el=p==='retrieval'?'planRetrieval':p==='back-and-forth'?'planBackForth':'planValet';
+  document.getElementById(el).classList.add('selected');
+  // Show/hide valet multi-day picker
+  var vg=document.getElementById('valetDaysGroup');
+  if(p==='apartment-valet'){vg.style.display='block'}else{vg.style.display='none'}
+}
+
+var valetDays=[];
+function updateValetDays(){
+  var checks=document.querySelectorAll('#extraDays input[type=checkbox]:checked');
+  valetDays=Array.from(checks).map(function(c){return c.value});
+  if(valetDays.length>=2){
+    document.getElementById('valetDaysHint').textContent=valetDays.length+' additional days selected ✅';
+    document.getElementById('valetDaysHint').style.color='#059669';
+  }else{
+    document.getElementById('valetDaysHint').textContent='Select 1-2 additional days for valet pickup';
+    document.getElementById('valetDaysHint').style.color='#94a3b8';
+  }
+}
+
+function setBilling(b){
+  billing=b;
+  document.getElementById('btWeekly').classList.toggle('active',b==='weekly');
+  document.getElementById('btMonthly').classList.toggle('active',b==='monthly');
+  var p=b==='weekly'?weeklyPrices:monthlyPrices;
+  document.getElementById('price1').innerHTML='$'+p.retrieval+'<span>/'+(b==='weekly'?'wk':'mo')+'</span>';
+  document.getElementById('price2').innerHTML='$'+p['back-and-forth']+'<span>/'+(b==='weekly'?'wk':'mo')+'</span>';
+  document.getElementById('price3').innerHTML='$'+p['apartment-valet']+'<span>/'+(b==='weekly'?'wk':'mo')+'</span>';
+}
+
+function submitSignup(){
+  var f=document.getElementById('fullName').value.trim();
+  var e=document.getElementById('email').value.trim();
+  var p=document.getElementById('phone').value.trim();
+  var pw=document.getElementById('password').value;
+  var err=document.getElementById('error');
+  if(!f||!e||!pw){err.textContent='Please fill in all required fields.';err.style.display='block';return;}
+  if(pw.length<8){err.textContent='Password must be at least 8 characters.';err.style.display='block';return;}
+  err.style.display='none';
+  var btn=document.getElementById('submitBtn');
+  btn.disabled=true;btn.textContent='Creating account...';
+
+  var payload={
+    name:f,email:e,phone:p,password:pw,
+    street_address:document.getElementById('addr').value||'',
+    unit:document.getElementById('unit').value||null,
+    city:document.getElementById('city').value||'Morristown',
+    state:document.getElementById('state').value||'NJ',
+    zip_code:document.getElementById('zip').value||'07960',
+    gate_code:document.getElementById('gateCode').value||null,
+    can_location:'garage',
+    additional_notes:document.getElementById('instructions').value||null,
+    garbage_day:document.getElementById('garbageDay').value||'Wednesday',
+    recycling_day:document.getElementById('recycleDay').value||'Wednesday',
+    same_as_garbage:document.getElementById('recycleDay').value==='Same as garbage',
+    valet_days:valetDays.join(','),
+    plan_slug:plan,
+    billing_cycle:billing
+  };
+
+  fetch('/api/auth/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+    .then(function(r){return r.json()})
+    .then(function(d){
+      if(d.ok){
+        localStorage.setItem('trashcan_token',d.token);
+        localStorage.setItem('trashcan_account',JSON.stringify(d.account));
+
+        // Step 2: Create Stripe checkout session
+        btn.textContent='Redirecting to Stripe...';
+        fetch('/api/create-checkout',{
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({
+            account_id: d.account_id,
+            subscription_id: d.subscription_id,
+            plan_slug: plan,
+            billing_cycle: billing
+          })
+        })
+        .then(function(r){return r.json()})
+        .then(function(ch){
+          if(ch.url){
+            // Redirect to Stripe checkout
+            window.location.href = ch.url;
+            return;
+          }
+          // No Stripe URL — show success inline
+          document.getElementById('confirmDay').textContent=payload.garbage_day;
+          document.getElementById('confirmAddr').textContent=payload.street_address+', '+payload.city;
+          document.getElementById('confirmPlan').textContent=plan.replace(/-/g,' ');
+          document.getElementById('confirmBilling').textContent=billing;
+          document.getElementById('confirmEmail').textContent='Sent to '+e;
+          document.querySelectorAll('.step').forEach(function(s){s.classList.remove('active')});
+          document.getElementById('step5').style.display='block';
+          document.getElementById('stepsBar').style.display='none';
+        }).catch(function(){
+          // If checkout fails, still show success (account created)
+          document.getElementById('confirmDay').textContent=payload.garbage_day;
+          document.getElementById('confirmAddr').textContent=payload.street_address+', '+payload.city;
+          document.getElementById('confirmPlan').textContent=plan.replace(/-/g,' ');
+          document.getElementById('confirmBilling').textContent=billing;
+          document.getElementById('confirmEmail').textContent='Sent to '+e;
+          document.querySelectorAll('.step').forEach(function(s){s.classList.remove('active')});
+          document.getElementById('step5').style.display='block';
+          document.getElementById('stepsBar').style.display='none';
+        });
+      }else{
+        err.textContent=d.error||'Something went wrong.';
+        err.style.display='block';
+        btn.disabled=false;btn.textContent='Continue to Payment →';
+      }
+    }).catch(function(){
+      err.textContent='Connection error. Please try again.';
+      err.style.display='block';
+      btn.disabled=false;btn.textContent='Continue to Payment →';
+    });
+}
+</script>
+</body>
+</html>

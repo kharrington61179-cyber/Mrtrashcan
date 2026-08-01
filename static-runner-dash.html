@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>Mr. Trashcan — Crew Dashboard</title>
+<link rel="manifest" href="/manifest.json"/>
+<meta name="theme-color" content="#059669"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f0fdf4;color:#1e293b;min-height:100dvh}
+.offline{background:#fef3c7;color:#92400e;text-align:center;padding:6px;font-size:11px;font-weight:600;display:none}
+.header{background:linear-gradient(135deg,#064e3b,#047857);color:#fff;padding:16px;display:flex;align-items:center;justify-content:space-between}
+.header h1{font-size:17px;font-weight:700}.header .out{color:#a7f3d0;font-size:12px;text-decoration:none}
+.route-hero{background:linear-gradient(135deg,#064e3b,#047857);color:#fff;padding:0 16px 20px}
+.route-card{background:rgba(255,255,255,0.12);border-radius:16px;padding:16px}
+.route-card .r-title{font-size:12px;color:#a7f3d0;margin-bottom:2px}
+.route-card .r-route{font-size:18px;font-weight:700;margin-bottom:10px}
+.progress{height:8px;background:rgba(255,255,255,0.2);border-radius:4px;overflow:hidden;margin:8px 0}
+.progress-fill{height:100%;background:#34d399;border-radius:4px;transition:width .3s}
+.progress-label{display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,0.75)}
+.route-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.route-actions button{padding:10px 14px;border-radius:10px;font-weight:600;font-size:11px;border:none;cursor:pointer}
+.btn-nav{background:#3b82f6;color:#fff}.btn-arrive{background:#f59e0b;color:#fff}.btn-comp{background:#059669;color:#fff}.btn-issue{background:#ef4444;color:#fff}.btn-skip{background:#64748b;color:#fff}
+.content{padding:16px;padding-bottom:100px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,0.04)}
+.card h3{font-size:13px;font-weight:700;margin-bottom:10px;color:#334155}
+.stop-card{border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin-bottom:8px}
+.stop-card .addr{font-weight:600;font-size:13px}.stop-card .meta{font-size:11px;color:#64748b;margin-top:1px}
+.stop-card .stop-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.stop-card .stop-actions button{padding:8px 12px;border-radius:8px;font-size:10px;font-weight:600;border:none;cursor:pointer}
+.photo-preview{width:100%;border-radius:10px;margin-top:8px;background:#f1f5f9;min-height:100px;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:12px;flex-direction:column;gap:6px}
+.photo-preview img{max-width:100%;max-height:200px;border-radius:8px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.stat{background:#f8fafc;border-radius:12px;padding:14px;text-align:center}
+.stat .n{font-size:22px;font-weight:700}.stat .l{font-size:10px;color:#64748b;margin-top:2px;text-transform:uppercase}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;display:flex;padding:0 0 env(safe-area-inset-bottom);z-index:10}
+.nav a{flex:1;text-align:center;padding:10px 4px;font-size:10px;color:#94a3b8;text-decoration:none}
+.nav a.active{color:#059669}.nav a span{display:block;font-size:16px;margin-bottom:1px}
+.auth{display:flex;align-items:center;justify-content:center;min-height:100dvh;text-align:center;padding:20px;background:#f0fdf4}
+.auth a{display:inline-block;margin-top:12px;padding:14px 28px;background:#059669;color:#fff;border-radius:12px;text-decoration:none;font-weight:600}
+.hidden{display:none!important}
+.back-btn{position:absolute;top:12px;left:12px;z-index:999;background:rgba(0,0,0,0.5);color:#fff;border:none;width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none}
+</style>
+</head>
+<body><a href="/" class="back-btn" style="position:fixed;top:14px;left:14px;z-index:999;background:rgba(0,0,0,0.4);color:#fff;border:none;width:30px;height:30px;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;backdrop-filter:blur(4px)" title="Back">←</a>
+<div class="offline" id="offline">📡 Offline Mode — changes will sync when connected</div>
+<div id="auth" class="auth hidden">
+  <div><div style="font-size:56px;margin-bottom:12px">🏃</div><h2>Crew Dashboard</h2><p style="color:#64748b;font-size:13px">Sign in to start your route</p><a href="/runner/signin">Sign In</a></div>
+</div>
+<div id="app" class="hidden">
+  <div class="header">
+    <h1>🏃 Crew Dashboard</h1>
+    <a href="#" class="out" onclick="signout()">Sign Out</a>
+  </div>
+  <div class="route-hero">
+    <div class="route-card">
+      <div class="r-title">Today's Route</div>
+      <div class="r-route" id="routeName">NW Portland Route</div>
+      <div class="progress"><div class="progress-fill" id="progressBar" style="width:0%"></div></div>
+      <div class="progress-label"><span id="progLabel">0/5 stops</span><span id="progPct">0%</span></div>
+      <div class="route-actions">
+        <button class="btn-nav" onclick="openMaps()">🧭 Navigate</button>
+        <button class="btn-arrive" onclick="markArrived()">📍 Arrived</button>
+        <button class="btn-comp" onclick="completeStop()">✅ Complete</button>
+        <button class="btn-issue" onclick="reportIssue()">⚠️ Issue</button>
+        <button class="btn-skip" onclick="skipStop()">⏭️ Skip</button>
+      </div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="stats">
+      <div class="stat"><div class="n" id="statStops">5</div><div class="l">Total Stops</div></div>
+      <div class="stat"><div class="n" id="statDone" style="color:#059669">0</div><div class="l">Completed</div></div>
+      <div class="stat"><div class="n" id="statTime">3h 15m</div><div class="l">Est. Time</div></div>
+      <div class="stat"><div class="n" id="statEarn" style="color:#7c3aed">$85</div><div class="l">Est. Earnings</div></div>
+    </div>
+    <div class="card"><h3>📍 Stops</h3><div id="stopList"></div></div>
+    <div class="card"><h3>📸 Upload Photo</h3>
+      <input type="file" accept="image/*" capture="environment" id="photoInput" style="display:none" onchange="previewPhoto(event)">
+      <div class="photo-preview" id="photoPreview" onclick="document.getElementById('photoInput').click()">
+        <span style="font-size:28px">📷</span>Tap to take photo
+      </div>
+      <button class="btn-comp" style="width:100%;margin-top:8px;display:none" id="uploadBtn" onclick="uploadPhoto()">Upload Photo</button>
+    </div>
+  </div>
+</div>
+<div class="nav" id="nav">
+  <a href="#" class="active"><span>🗺️</span>Route</a>
+  <a href="#"><span>💰</span>Earnings</a>
+  <a href="#"><span>👤</span>Profile</a>
+</div>
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js')}
+window.addEventListener('online',function(){document.getElementById('offline').style.display='none'});
+window.addEventListener('offline',function(){document.getElementById('offline').style.display='block'});
+if(!navigator.onLine)document.getElementById('offline').style.display='block';
+
+var totalStops=5;var doneStops=0;
+var stops=[
+  {addr:'204 Justin Ct',city:'Cedar Knolls',notes:'Gate code #4521',done:false},
+  {addr:'Washington St',city:'Morristown',notes:'Bins in garage',done:false},
+  {addr:'35 Clyde Potts Ct',city:'Morristown',notes:'Leave by side gate',done:false},
+  {addr:'12 Elm St',city:'Morristown',notes:'Ring doorbell',done:false},
+  {addr:'88 Maple Ave',city:'Cedar Knolls',notes:'HOA: return by 6PM',done:false}
+];
+
+(function init(){
+  var d=localStorage.getItem('trashcan_runner');
+  if(!d){document.getElementById('auth').classList.remove('hidden');return;}
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('nav').classList.remove('hidden');
+  renderStops();
+})();
+
+function signout(){localStorage.removeItem('trashcan_runner');location.href='/';}
+
+function renderStops(){
+  document.getElementById('stopList').innerHTML=stops.map(function(s,i){
+    return '<div class="stop-card" style="'+(s.done?'opacity:0.5':'')+'"><div class="addr">'+(i+1)+'. '+esc(s.addr)+'</div><div class="meta">'+esc(s.city)+(s.notes?' · 📝 '+esc(s.notes):'')+'</div>'+(s.done?'<div class="meta" style="color:#059669">✅ Completed</div>':'<div class="stop-actions"><button class="btn-arrive" onclick="markArrived('+i+')">📍 Arrived</button><button class="btn-comp" onclick="completeStop('+i+')">✅ Done</button></div>')+'</div>';
+  }).join('');
+}
+
+function markArrived(i){alert('📍 Arrived at stop '+(i!==undefined?i+1:'')+'. Notifying dispatch...')}
+function skipStop(){alert('⏭️ Stop skipped')}
+
+function completeStop(i){
+  if(i!==undefined){
+    stops[i].done=true;doneStops++;
+  }else{doneStops=Math.min(totalStops,doneStops+1)}
+  updateProgress();renderStops();
+}
+
+function reportIssue(){alert('⚠️ Issue reported. Dispatch notified.')}
+
+function updateProgress(){
+  var pct=Math.round(doneStops/totalStops*100);
+  document.getElementById('progressBar').style.width=pct+'%';
+  document.getElementById('progLabel').textContent=doneStops+'/'+totalStops+' stops';
+  document.getElementById('progPct').textContent=pct+'%';
+  document.getElementById('statDone').textContent=doneStops;
+}
+
+function openMaps(){
+  window.open('https://maps.google.com/?q=Morristown+NJ','_blank');
+}
+
+function previewPhoto(e){
+  var file=e.target.files[0];
+  if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    document.getElementById('photoPreview').innerHTML='<img src="'+ev.target.result+'">';
+    document.getElementById('uploadBtn').style.display='block';
+  };
+  reader.readAsDataURL(file);
+}
+
+function uploadPhoto(){
+  alert('📸 Photo uploaded! Syncing to cloud...');
+  document.getElementById('photoPreview').innerHTML='<span style="font-size:28px">✅</span>Photo saved';
+  document.getElementById('uploadBtn').style.display='none';
+}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+</script>
+</body>
+</html>

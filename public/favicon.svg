@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="fGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#52B788"/>
+      <stop offset="100%" stop-color="#2D6A4F"/>
+    </linearGradient>
+  </defs>
+  <!-- Lid handle -->
+  <rect x="26" y="6" width="12" height="3" rx="1.5" fill="#52B788"/>
+  <!-- Lid -->
+  <path d="M16 20 L16 12 Q16 10 18 10 L46 10 Q48 10 48 12 L48 20 Z" fill="#40916C"/>
+  <!-- Body -->
+  <path d="M18 20 L14 54 Q13 58 17 58 L47 58 Q51 58 50 54 L46 20 Z" fill="url(#fGrad)"/>
+  <!-- Wheels -->
+  <circle cx="22" cy="56" r="4" fill="#1B4332"/>
+  <circle cx="42" cy="56" r="4" fill="#1B4332"/>
+  <!-- Smile -->
+  <circle cx="27" cy="34" r="1.5" fill="#D8F3DC"/>
+  <circle cx="37" cy="34" r="1.5" fill="#D8F3DC"/>
+  <path d="M27 40 Q32 44 37 40" stroke="#D8F3DC" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+</svg>

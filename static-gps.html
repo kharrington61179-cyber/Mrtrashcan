@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>Mr. Trashcan — Live GPS</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0f172a;color:#e2e8f0;min-height:100dvh}
+.top{background:#1e293b;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #334155}
+.top h1{font-size:16px;font-weight:700}.top h1 span{color:#34d399}
+.top .live{display:flex;align-items:center;gap:6px;background:rgba(52,211,153,0.15);color:#34d399;padding:4px 10px;border-radius:20px;font-size:10px;font-weight:600}
+.top .live::before{content:'';width:7px;height:7px;border-radius:50%;background:#34d399;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+#map{height:calc(100dvh - 280px);width:100%}
+.panel{background:#1e293b;padding:12px 16px;border-top:1px solid #334155}
+.panel h3{font-size:12px;font-weight:700;margin-bottom:8px;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px}
+.runner-list{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.runner-chip{flex-shrink:0;padding:8px 14px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid #334155;background:#0f172a;color:#94a3b8;transition:all .15s;white-space:nowrap}
+.runner-chip:hover{border-color:#34d399;color:#fff}
+.runner-chip.active{background:#34d399;color:#064e3b;border-color:#34d399}
+.runner-chip .status-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px}
+.dot-green{background:#34d399}.dot-amber{background:#fbbf24}.dot-blue{background:#60a5fa}
+.actions{display:flex;gap:8px;margin-top:10px}
+.actions button{flex:1;padding:10px;border-radius:10px;font-weight:600;font-size:11px;border:none;cursor:pointer}
+.btn-green{background:#059669;color:#fff}.btn-blue{background:#3b82f6;color:#fff}
+.btn-outline{background:transparent;color:#60a5fa;border:1px solid #334155}
+.nav-bar{position:fixed;bottom:0;left:0;right:0;background:#1e293b;border-top:1px solid #334155;display:flex;z-index:1000}
+.nav-bar a{flex:1;text-align:center;padding:10px 4px;font-size:10px;color:#64748b;text-decoration:none}
+.nav-bar a.active{color:#34d399}.nav-bar a span{display:block;font-size:16px;margin-bottom:1px}
+.leaflet-popup-content{font-family:-apple-system,BlinkMacSystemFont,sans-serif!important;font-size:12px!important}
+.popup-name{font-weight:700;font-size:13px;margin-bottom:2px}
+.popup-meta{color:#64748b;font-size:11px}
+.popup-actions{display:flex;gap:6px;margin-top:8px}
+.popup-actions button{padding:4px 10px;border-radius:6px;font-size:10px;font-weight:600;border:none;cursor:pointer}
+.back-btn{position:absolute;top:12px;left:12px;z-index:999;background:rgba(0,0,0,0.5);color:#fff;border:none;width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none}
+</style>
+</head>
+<body><a href="/" class="back-btn" style="position:fixed;top:14px;left:14px;z-index:999;background:rgba(0,0,0,0.4);color:#fff;border:none;width:30px;height:30px;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;backdrop-filter:blur(4px)" title="Back">←</a>
+<div class="top">
+  <h1>📍 Live <span>GPS</span> Tracker</h1>
+  <span class="live">LIVE</span>
+</div>
+<div id="map"></div>
+<div class="panel">
+  <h3>🏃 Active Runners</h3>
+  <div class="runner-list" id="runnerList">
+    <div class="runner-chip active" onclick="focusRunner(0)"><span class="status-dot dot-green"></span>Mike R.</div>
+    <div class="runner-chip" onclick="focusRunner(1)"><span class="status-dot dot-amber"></span>Sarah K.</div>
+    <div class="runner-chip" onclick="focusRunner(2)"><span class="status-dot dot-blue"></span>James T.</div>
+  </div>
+  <div class="actions">
+    <button class="btn-blue" onclick="shareLocation()">📍 Share My Location</button>
+    <button class="btn-green" onclick="centerAll()">🗺️ View All</button>
+    <button class="btn-outline" onclick="window.location.href='/dispatcher'">📡 Dispatch</button>
+  </div>
+</div>
+<div class="nav-bar">
+  <a href="/admin"><span>⚙️</span>Admin</a>
+  <a href="/dispatcher"><span>📡</span>Dispatch</a>
+  <a href="#" class="active"><span>📍</span>GPS</a>
+  <a href="/"><span>🏠</span>Home</a>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+var map, markers=[], userMarker;
+var runners=[
+  {name:'Mike R.',lat:40.7968,lng:-74.4815,status:'on-schedule',stops:'3/8',route:'Morristown',speed:'12 mph',updated:'Just now'},
+  {name:'Sarah K.',lat:40.8126,lng:-74.4860,status:'running-late',stops:'1/10',route:'Cedar Knolls',speed:'8 mph',updated:'2 min ago'},
+  {name:'James T.',lat:40.7890,lng:-74.4720,status:'available',stops:'0/0',route:'Available',speed:'--',updated:'Ready'}
+];
+var statusColors={'on-schedule':'#34d399','running-late':'#fbbf24','available':'#60a5fa','offline':'#64748b'};
+
+function initMap(){
+  map=L.map('map').setView([40.7993,-74.4787],13);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OSM',maxZoom:19}).addTo(map);
+  runners.forEach(function(r,i){addRunnerMarker(r,i)});
+  centerAll();
+}
+
+function addRunnerMarker(runner,index){
+  var color=statusColors[runner.status];
+  var icon=L.divIcon({
+    className:'custom-marker',
+    html:'<div style="width:36px;height:36px;border-radius:50%;background:'+color+';border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff">'+runner.name.charAt(0)+'</div>',
+    iconSize:[36,36],iconAnchor:[18,18]
+  });
+  var m=L.marker([runner.lat,runner.lng],{icon:icon}).addTo(map);
+  m.bindPopup('<div class="popup-name">'+runner.name+'</div><div class="popup-meta">📍 '+runner.route+' · '+runner.stops+' stops<br>🚛 '+runner.speed+' · Updated: '+runner.updated+'</div><div class="popup-actions"><button style="background:#3b82f6;color:#fff" onclick="navigateTo('+runner.lat+','+runner.lng+')">🧭 Navigate</button><button style="background:#059669;color:#fff" onclick="callRunner(\''+runner.name+'\')">📞 Call</button></div>');
+  markers.push({marker:m,runner:runner,index:index});
+}
+
+function focusRunner(i){
+  document.querySelectorAll('.runner-chip').forEach(function(c,j){c.classList.toggle('active',j===i)});
+  if(markers[i]){map.setView([markers[i].runner.lat,markers[i].runner.lng],15);markers[i].marker.openPopup();}
+}
+
+function centerAll(){
+  var group=L.featureGroup(markers.map(function(m){return m.marker}));
+  if(markers.length>0)map.fitBounds(group.getBounds().pad(0.1));
+}
+
+function shareLocation(){
+  if(!navigator.geolocation){alert('Geolocation not supported');return;}
+  navigator.geolocation.getCurrentPosition(function(pos){
+    if(userMarker)map.removeLayer(userMarker);
+    var icon=L.divIcon({
+      className:'custom-marker',
+      html:'<div style="width:40px;height:40px;border-radius:50%;background:#8b5cf6;border:3px solid #fff;box-shadow:0 2px 12px rgba(139,92,246,0.5);display:flex;align-items:center;justify-content:center;font-size:16px">📍</div>',
+      iconSize:[40,40],iconAnchor:[20,20]
+    });
+    userMarker=L.marker([pos.coords.latitude,pos.coords.longitude],{icon:icon}).addTo(map);
+    userMarker.bindPopup('<strong>You are here</strong><br><span style="color:#64748b;font-size:11px">Sharing location with dispatch</span>').openPopup();
+    map.setView([pos.coords.latitude,pos.coords.longitude],16);
+    // Simulate runner movement
+    updateRunnerPositions(pos.coords.latitude,pos.coords.longitude);
+  },function(err){alert('Location access denied. Enable in Settings.');},{enableHighAccuracy:true});
+}
+
+function updateRunnerPositions(ulat,ulon){
+  runners.forEach(function(r,i){
+    r.lat=ulat+(Math.random()-0.5)*0.02;
+    r.lng=ulon+(Math.random()-0.5)*0.02;
+    r.updated='Just now';
+    if(markers[i])markers[i].marker.setLatLng([r.lat,r.lng]);
+  });
+}
+
+function navigateTo(lat,lng){window.open('https://maps.google.com/?q='+lat+','+lng,'_blank')}
+function callRunner(name){alert('📞 Calling '+name+'...');}
+
+// Live updates every 5 seconds
+setInterval(function(){
+  runners.forEach(function(r,i){
+    r.lat+= (Math.random()-0.5)*0.003;
+    r.lng+= (Math.random()-0.5)*0.003;
+    if(markers[i])markers[i].marker.setLatLng([r.lat,r.lng]);
+  });
+},5000);
+
+window.addEventListener('load',function(){setTimeout(initMap,300)});
+</script>
+</body>
+</html>

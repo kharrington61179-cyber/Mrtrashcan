@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>Mr. Trashcan — Dispatch Ops</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#172554;color:#e2e8f0;min-height:100dvh}
+.header{background:linear-gradient(135deg,#1e3a5f,#1e40af);padding:18px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.header h1{font-size:17px;font-weight:800}
+.header .pill{background:rgba(16,185,129,0.2);color:#34d399;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;display:flex;align-items:center;gap:5px}
+.header .pill::before{content:'';width:7px;height:7px;border-radius:50%;background:#34d399;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.header .out{color:#93c5fd;font-size:11px;text-decoration:none}
+.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#1e3a5f}
+.stat-strip .st{background:#172554;padding:14px 8px;text-align:center}
+.stat-strip .st .n{font-size:22px;font-weight:700}.stat-strip .st .l{font-size:9px;color:#64748b;margin-top:2px;text-transform:uppercase;letter-spacing:.5px}
+.st-blue .n{color:#60a5fa}.st-amber .n{color:#fbbf24}.st-green .n{color:#34d399}.st-purple .n{color:#a78bfa}
+.content{padding:14px 16px 100px}
+.card{background:#1e3a5f;border-radius:14px;padding:16px;margin-bottom:12px}
+.card h2{font-size:13px;font-weight:700;margin-bottom:10px;color:#bfdbfe;text-transform:uppercase;letter-spacing:.5px}
+.alert-item{padding:10px 12px;border-radius:10px;margin-bottom:6px;font-size:12px;display:flex;align-items:flex-start;gap:8px}
+.alert-item .icon{font-size:16px;flex-shrink:0;margin-top:1px}
+.a-warn{background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.2);color:#fcd34d}
+.a-info{background:rgba(96,165,250,0.1);border:1px solid rgba(96,165,250,0.2);color:#93c5fd}
+.a-ok{background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.2);color:#6ee7b7}
+.alert-item .time{font-size:10px;opacity:0.6;display:block;margin-top:2px}
+.runner-card{display:flex;align-items:center;justify-content:space-between;padding:12px;border-radius:10px;margin-bottom:6px;background:rgba(30,58,95,0.6);border:1px solid rgba(59,130,246,0.15);cursor:pointer}
+.runner-card:hover{border-color:rgba(59,130,246,0.4)}
+.runner-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0;margin-right:10px}
+.rav-green{background:rgba(52,211,153,0.2);color:#34d399}
+.rav-amber{background:rgba(251,191,36,0.2);color:#fbbf24}
+.rav-blue{background:rgba(96,165,250,0.2);color:#60a5fa}
+.runner-info{flex:1}.runner-info strong{display:block;font-size:13px}.runner-info span{font-size:11px;color:#94a3b8}
+.badge-sm{font-size:9px;font-weight:600;padding:3px 8px;border-radius:20px}
+.badge-on{background:rgba(52,211,153,0.15);color:#34d399}
+.badge-late{background:rgba(251,191,36,0.15);color:#fbbf24}
+.badge-avail{background:rgba(96,165,250,0.15);color:#60a5fa}
+.route-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(59,130,246,0.1)}
+.route-row:last-child{border-bottom:none}
+.route-name{font-weight:600;font-size:13px}.route-meta{font-size:11px;color:#94a3b8;margin-top:1px}
+.btn-sm{background:#3b82f6;color:#fff;border:none;padding:6px 14px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer}
+.btn-outline{background:transparent;color:#93c5fd;border:1px solid rgba(96,165,250,0.3);padding:10px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;width:100%;text-align:center;margin-top:8px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#1e3a5f;border-top:1px solid rgba(59,130,246,0.2);display:flex;padding:0 0 env(safe-area-inset-bottom);z-index:10}
+.nav a{flex:1;text-align:center;padding:10px 4px;font-size:10px;color:#64748b;text-decoration:none}
+.nav a.active{color:#60a5fa}
+.nav a span{display:block;font-size:16px;margin-bottom:1px}
+.auth{display:flex;align-items:center;justify-content:center;min-height:100dvh;text-align:center;padding:20px}
+.auth a{display:inline-block;margin-top:12px;padding:14px 28px;background:#3b82f6;color:#fff;border-radius:12px;text-decoration:none;font-weight:600}
+.hidden{display:none!important}
+.back-btn{position:absolute;top:12px;left:12px;z-index:999;background:rgba(0,0,0,0.5);color:#fff;border:none;width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none}
+</style>
+</head>
+<body><a href="/" class="back-btn" style="position:fixed;top:14px;left:14px;z-index:999;background:rgba(0,0,0,0.4);color:#fff;border:none;width:30px;height:30px;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;backdrop-filter:blur(4px)" title="Back">←</a>
+<div id="auth" class="auth hidden">
+  <div>
+    <div style="font-size:56px;margin-bottom:12px">📡</div>
+    <h2 style="font-size:22px;margin-bottom:4px">Dispatch Ops</h2>
+    <p style="color:#93c5fd;font-size:13px">Field operations command center</p>
+    <a href="/dispatcher/signin">Sign In</a>
+  </div>
+</div>
+<div id="app" class="hidden">
+  <div class="header">
+    <h1>📡 Dispatch Ops</h1>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span class="pill">Live</span>
+      <a href="#" class="out" onclick="signout()">Sign Out</a>
+    </div>
+  </div>
+  <div class="stat-strip">
+    <div class="st st-blue"><div class="n">4</div><div class="l">Runners</div></div>
+    <div class="st st-amber"><div class="n">2</div><div class="l">Active</div></div>
+    <div class="st st-green"><div class="n">31</div><div class="l">Stops</div></div>
+    <div class="st st-purple"><div class="n">94%</div><div class="l">On Time</div></div>
+  </div>
+  <div class="content">
+    <div class="card"><h2>⚠️ Active Alerts</h2>
+      <div class="alert-item a-warn"><span class="icon">⚠️</span><div>Sarah K. running behind<span class="time">2 overdue stops · 5 min ago</span></div></div>
+      <div class="alert-item a-info"><span class="icon">ℹ️</span><div>New route ready for assignment<span class="time">SE Portland · 14 stops · 12 min ago</span></div></div>
+      <div class="alert-item a-ok"><span class="icon">✅</span><div>Mike R. completed NW route<span class="time">On schedule · 22 min ago</span></div></div>
+    </div>
+    <div class="card"><h2>🏃 Runner Fleet</h2>
+      <div class="runner-card" id="r1">
+        <div class="runner-avatar rav-green">M</div>
+        <div class="runner-info"><strong>Mike R.</strong><span>NW Portland · 3/8 stops</span></div>
+        <span class="badge-sm badge-on">On Track</span>
+      </div>
+      <div class="runner-card" id="r2">
+        <div class="runner-avatar rav-amber">S</div>
+        <div class="runner-info"><strong>Sarah K.</strong><span>NE Portland · 1/10 stops</span></div>
+        <span class="badge-sm badge-late">Late</span>
+      </div>
+      <div class="runner-card" id="r3">
+        <div class="runner-avatar rav-blue">J</div>
+        <div class="runner-info"><strong>James T.</strong><span>Available · 0 stops</span></div>
+        <span class="badge-sm badge-avail">Available</span>
+      </div>
+      <div class="runner-card" id="r4">
+        <div class="runner-avatar rav-green">L</div>
+        <div class="runner-info"><strong>Lisa M.</strong><span>SW Portland · 4/6 stops</span></div>
+        <span class="badge-sm badge-on">On Track</span>
+      </div>
+    </div>
+    <div class="card"><h2>🗺️ Routes</h2>
+      <div id="routeList"><div style="text-align:center;padding:12px;color:#94a3b8">Loading routes...</div></div>
+      <button class="btn-outline" onclick="createRoute()">+ Create Today's Route</button>
+    </div>
+  </div>
+</div>
+<div class="nav" id="nav">
+  <a href="/admin"><span>⚙️</span>Admin</a>
+  <a href="#" class="active"><span>📡</span>Dispatch</a>
+  <a href="/runner/signin"><span>🏃</span>Runner</a>
+  <a href="/"><span>🏠</span>Hub</a>
+</div>
+<script>
+(function(){
+  var token=localStorage.getItem('trashcan_token');
+  if(!token){document.getElementById('auth').classList.remove('hidden');return;}
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('nav').classList.remove('hidden');
+  loadRoutes();
+})();
+function signout(){localStorage.removeItem('trashcan_dispatcher');localStorage.removeItem('trashcan_token');localStorage.removeItem('trashcan_account');location.href='/';}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function authHeaders(){
+  var token=localStorage.getItem('trashcan_token');
+  return token?{Authorization:'Bearer '+token,'Content-Type':'application/json'}:{'Content-Type':'application/json'};
+}
+function loadRoutes(){
+  fetch('/api/routes/today',{headers:authHeaders()}).then(function(r){return r.json()}).then(function(d){
+    if(!d.ok)return;
+    var el=document.getElementById('routeList');
+    if(d.route&&d.route.stops&&d.route.stops.length>0){
+      el.innerHTML='<div style="font-size:12px;color:#93c5fd;margin-bottom:8px">📋 '+esc(d.route.name)+' — '+d.route.stops.length+' stops</div>'+d.route.stops.map(function(s,i){
+        return '<div class="route-row"><div><div class="route-name">'+(i+1)+'. '+esc(s.street_address)+'</div><div class="route-meta">'+esc(s.city)+', '+esc(s.state)+(s.gate_code?' · 🔒 '+esc(s.gate_code):'')+(s.notes?' · 📝 '+esc(s.notes):'')+'</div></div><span class="badge-sm '+(s.status==='completed'?'badge-on':'badge-avail')+'">'+s.status+'</span></div>';
+      }).join('');
+    }else if(d.availableStops&&d.availableStops.length>0){
+      el.innerHTML='<div style="font-size:12px;color:#fbbf24;margin-bottom:8px">No route today. Create one from these customers:</div>'+d.availableStops.map(function(s,i){
+        return '<div class="route-row"><div><div class="route-name">'+esc(s.street_address)+'</div><div class="route-meta">'+esc(s.city)+', '+esc(s.state)+' · '+esc(s.customer)+(s.garbage_day?' · 🗑 '+esc(s.garbage_day):'')+'</div></div></div>';
+      }).join('');
+    }else{
+      el.innerHTML='<div style="text-align:center;padding:12px;color:#94a3b8">No customers yet.</div>';
+    }
+  }).catch(function(){});
+}
+function createRoute(){
+  fetch('/api/routes/today',{headers:authHeaders()}).then(function(r){return r.json()}).then(function(d){
+    if(!d.ok||!d.availableStops||d.availableStops.length===0){alert('No customer properties available.');return;}
+    var stops=d.availableStops.map(function(s){return{property_id:s.id,street_address:s.street_address,city:s.city,state:s.state,notes:(s.gate_code?'Gate: '+s.gate_code:'')};});
+    fetch('/api/routes/create',{method:'POST',headers:authHeaders(),body:JSON.stringify({name:'Morristown Route',stops:stops})})
+      .then(function(r){return r.json()}).then(function(d2){
+        if(d2.ok){alert('✅ Route created with '+stops.length+' stops!');loadRoutes();}
+        else{alert('Failed to create route.');}
+      });
+  });
+}
+</script>
+</body>
+</html>

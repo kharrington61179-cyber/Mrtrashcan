@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>Mr. Trashcan — Admin</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0f172a;color:#e2e8f0;min-height:100dvh}
+.sidebar{background:#1e293b;padding:20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #334155;position:sticky;top:0;z-index:10}
+.sidebar .logo{width:36px;height:36px;border-radius:10px;background:#d97706;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.sidebar h1{font-size:16px;font-weight:700}.sidebar h1 span{color:#fbbf24}
+.sidebar .out{color:#94a3b8;font-size:11px;text-decoration:none;margin-left:auto}
+.kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:16px}
+.kpi{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px}
+.kpi .icon{font-size:20px;margin-bottom:6px}
+.kpi .val{font-size:28px;font-weight:700}.kpi .lbl{font-size:11px;color:#94a3b8;margin-top:2px}
+.kpi.blue .val{color:#60a5fa}.kpi.green .val{color:#34d399}.kpi.amber .val{color:#fbbf24}.kpi.purple .val{color:#a78bfa}
+.content{padding:0 16px 100px}
+.card{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:16px;margin-bottom:12px}
+.card h2{font-size:14px;font-weight:700;margin-bottom:12px;color:#f1f5f9}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:8px 6px;border-bottom:1px solid #334155;color:#94a3b8;font-size:9px;text-transform:uppercase;letter-spacing:.5px}
+td{padding:10px 6px;border-bottom:1px solid #1e293b}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:9px;font-weight:600}
+.b-trial{background:rgba(52,211,153,0.15);color:#34d399}
+.b-active{background:rgba(96,165,250,0.15);color:#60a5fa}
+.seg-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #1e293b}
+.seg-row:last-child{border-bottom:none}
+.seg-name{font-weight:600;font-size:13px}.seg-count{font-size:11px;color:#94a3b8}
+.seg-pct{font-size:18px;font-weight:700;color:#a78bfa}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#1e293b;border-top:1px solid #334155;display:flex;padding:0 0 env(safe-area-inset-bottom);z-index:10}
+.nav a{flex:1;text-align:center;padding:10px 4px;font-size:10px;color:#64748b;text-decoration:none}
+.nav a.active{color:#fbbf24}
+.nav a span{display:block;font-size:16px;margin-bottom:1px}
+.loading{text-align:center;padding:30px;color:#64748b}.error{text-align:center;padding:20px;color:#f87171}
+.error button{background:#d97706;color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:600;cursor:pointer;margin-top:6px}
+.spinner{display:inline-block;width:18px;height:18px;border:2px solid #334155;border-top-color:#d97706;border-radius:50%;animation:spin .5s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.auth{display:flex;align-items:center;justify-content:center;min-height:100dvh;text-align:center;padding:20px}
+.auth a{display:inline-block;margin-top:12px;padding:14px 28px;background:#d97706;color:#fff;border-radius:12px;text-decoration:none;font-weight:600;font-size:14px}
+.hidden{display:none!important}
+</style>
+</head>
+<body><a href="/" style="position:fixed;top:14px;left:14px;z-index:999;background:rgba(0,0,0,0.4);color:#fff;border:none;width:30px;height:30px;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;backdrop-filter:blur(4px)" title="Back">&larr;</a>
+<div id="auth" class="auth hidden">
+  <div>
+    <div style="font-size:56px;margin-bottom:12px">⚙️</div>
+    <h2 style="font-size:22px;margin-bottom:4px">Admin Portal</h2>
+    <p style="color:#94a3b8;font-size:13px">Sign in to manage your business</p>
+    <a href="/admin/signin">Sign In</a>
+  </div>
+</div>
+<div id="app" class="hidden">
+  <div class="sidebar">
+    <div class="logo">⚙️</div>
+    <h1>Mr.<span>Trashcan</span></h1>
+    <a href="#" class="out" onclick="signout()">Sign Out</a>
+  </div>
+  <div class="kpi-grid" id="kpis">
+    <div class="kpi blue"><div class="icon">👥</div><div class="val" id="kTotal">-</div><div class="lbl">Total Customers</div></div>
+    <div class="kpi green"><div class="icon">💳</div><div class="val" id="kPaid">-</div><div class="lbl">Paid Subscribers</div></div>
+    <div class="kpi amber"><div class="icon">🧪</div><div class="val" id="kTrials">-</div><div class="lbl">Trials / Pending</div></div>
+    <div class="kpi purple"><div class="icon">💰</div><div class="val" id="kRevenue">-</div><div class="lbl">Total Revenue</div></div>
+  </div>
+  <div class="content">
+    <div class="card" style="border-color:#d97706"><h2>📝 Record Manual Payment</h2>
+      <p style="color:#94a3b8;font-size:11px;margin-bottom:12px">Record payments made via Cash App, Venmo, Zelle, check, or cash.</p>
+      <div style="display:grid;gap:10px">
+        <div><label style="display:block;font-size:11px;font-weight:600;color:#94a3b8;margin-bottom:4px">Subscription</label><select id="mpSub" style="width:100%;padding:10px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:10px;font-size:13px"><option value="">Loading...</option></select></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div><label style="display:block;font-size:11px;font-weight:600;color:#94a3b8;margin-bottom:4px">Amount (dollars)</label><input id="mpAmount" type="number" step="0.01" min="1" placeholder="15.00" style="width:100%;padding:10px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:10px;font-size:13px"></div>
+          <div><label style="display:block;font-size:11px;font-weight:600;color:#94a3b8;margin-bottom:4px">Method</label><select id="mpMethod" style="width:100%;padding:10px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:10px;font-size:13px"><option value="cashapp">Cash App</option><option value="venmo">Venmo</option><option value="zelle">Zelle</option><option value="check">Check</option><option value="cash">Cash</option><option value="other">Other</option></select></div>
+        </div>
+        <div><label style="display:block;font-size:11px;font-weight:600;color:#94a3b8;margin-bottom:4px">Notes</label><input id="mpNotes" placeholder="e.g. Confirmed payment, receipt #..." style="width:100%;padding:10px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:10px;font-size:13px"></div>
+        <button onclick="recordPayment()" id="mpBtn" style="padding:12px;background:#d97706;color:#fff;border:none;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer">Record Payment</button>
+        <p id="mpResult" style="font-size:11px;text-align:center;display:none"></p>
+      </div>
+    </div>
+    <div class="card"><h2>💳 Recent Payments</h2><div id="paymentsTable"><div class="loading"><span class="spinner"></span> Loading...</div></div></div>
+    <div class="card"><h2>👥 Recent Signups</h2><div id="custTable"><div class="loading"><span class="spinner"></span> Loading...</div></div></div>
+    <div class="card"><h2>📊 Customer Segments</h2><div id="segments"><div class="loading"><span class="spinner"></span> Loading...</div></div></div>
+  </div>
+</div>
+<div class="nav" id="nav">
+  <a href="/" class="active"><span>📊</span>Dashboard</a>
+  <a href="/analytics"><span>📈</span>Analytics</a>
+  <a href="/gps"><span>📍</span>Live GPS</a>
+  <a href="/ai-ops"><span>🤖</span>AI Ops</a>
+  <a href="/dispatcher"><span>📡</span>Dispatch</a>
+</div>
+<script>
+(function(){
+  var token=localStorage.getItem('trashcan_token');
+  var acctRaw=localStorage.getItem('trashcan_account');
+  var acct=null;
+  try{acct=JSON.parse(acctRaw||'{}');}catch(e){acct={};}
+  if(!token||acct.role!=='admin'){document.getElementById('auth').classList.remove('hidden');return;}
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('nav').classList.remove('hidden');
+  loadData();
+  loadPendingSubs();
+})();
+function signout(){localStorage.removeItem('trashcan_token');localStorage.removeItem('trashcan_account');location.href='/admin/signin';}
+function esc(s){var d=document.createElement('div');d.appendChild(document.createTextNode(s));return d.innerHTML;}
+function authHeaders(){
+  var token=localStorage.getItem('trashcan_token');
+  return token?{Authorization:'Bearer '+token,'Content-Type':'application/json'}:{'Content-Type':'application/json'};
+}
+
+function loadPendingSubs(){
+  fetch('/api/admin/dashboard',{headers:authHeaders()}).then(function(r){return r.json()}).then(function(d){
+    if(!d.ok)return;
+    var subs=(d.accounts||[]).filter(function(a){return a.status==='pending_payment'||a.status==='trialing'});
+    var sel=document.getElementById('mpSub');
+    if(subs.length===0){sel.innerHTML='<option value="">No pending subscriptions</option>';return;}
+    sel.innerHTML=subs.map(function(a){
+      return '<option value="'+esc(a.email)+'">'+esc(a.name||a.email)+' \u2014 '+esc(a.status)+'</option>';
+    }).join('');
+    window._pendingSubs=subs;
+  }).catch(function(){});
+}
+
+function recordPayment(){
+  var email=document.getElementById('mpSub').value;
+  var amount=parseFloat(document.getElementById('mpAmount').value)||0;
+  var method=document.getElementById('mpMethod').value;
+  var notes=document.getElementById('mpNotes').value;
+  var res=document.getElementById('mpResult');
+  var btn=document.getElementById('mpBtn');
+  if(!email){res.textContent='No subscription selected.';res.style.color='#f87171';res.style.display='block';return;}
+  if(!amount||amount<=0){res.textContent='Enter a valid amount.';res.style.color='#f87171';res.style.display='block';return;}
+  btn.disabled=true;btn.textContent='Recording...';
+  res.style.display='none';
+
+  fetch('/api/admin/dashboard',{headers:authHeaders()}).then(function(r){return r.json()}).then(function(d){
+    var accts=d.accounts||[];
+    var found=accts.find(function(a){return a.email===email});
+    if(!found)throw new Error('Account not found');
+    return fetch('/api/admin/record-payment-by-email',{
+      method:'POST',
+      headers:authHeaders(),
+      body:JSON.stringify({email:email,amount_cents:Math.round(amount*100),payment_method:method,notes:notes||''})
+    });
+  }).then(function(r){return r.json()}).then(function(d){
+    if(d.ok){res.textContent=d.message||'Payment recorded!';res.style.color='#34d399';res.style.display='block';setTimeout(function(){loadData();loadPendingSubs();},800);}
+    else throw new Error(d.error||'Failed');
+    btn.disabled=false;btn.textContent='Record Payment';
+  }).catch(function(err){
+    res.textContent=err.message||'Error recording payment';
+    res.style.color='#f87171';res.style.display='block';
+    btn.disabled=false;btn.textContent='Record Payment';
+  });
+}
+
+function loadData(){
+  fetch('/api/admin/dashboard',{headers:authHeaders()}).then(function(r){return r.json()}).then(function(d){
+    if(!d.ok)throw new Error('API error');
+    document.getElementById('kTotal').textContent=d.kpis.totalCustomers;
+    document.getElementById('kPaid').textContent=d.kpis.activePaid||0;
+    document.getElementById('kTrials').textContent=d.kpis.activeTrials||0;
+    document.getElementById('kRevenue').textContent='$'+((d.kpis.totalRevenue||0)/100).toFixed(0);
+
+    var payments=d.recentPayments||[];
+    var payRows=payments.map(function(p){
+      var date=p.date?new Date(p.date+'T00:00:00').toLocaleDateString():'--';
+      return '<tr><td><strong>'+esc(p.customer||'--')+'</strong></td><td>'+esc(p.plan||'--')+'</td><td>$'+(p.amount/100).toFixed(2)+'</td><td style="color:#34d399">'+esc(p.method)+'</td><td style="color:#94a3b8">'+date+'</td></tr>';
+    }).join('');
+    document.getElementById('paymentsTable').innerHTML=payments.length>0
+      ?'<table><tr><th>Customer</th><th>Plan</th><th>Amount</th><th>Method</th><th>Date</th></tr>'+payRows+'</table>'
+      :'<p style="color:#94a3b8;font-size:12px;text-align:center;padding:16px">No payments yet. Payments appear after customers complete checkout.</p>';
+
+    var rows=(d.accounts||[]).map(function(a){
+      var date=a.created_at?new Date(a.created_at).toLocaleDateString():'--';
+      var badgeClass=a.status==='active'?'b-active':'b-trial';
+      return '<tr><td><strong>'+esc(a.name)+'</strong><br><span style="color:#64748b;font-size:10px">'+esc(a.email)+'</span></td><td>'+esc(a.plan)+'</td><td><span class="badge '+badgeClass+'">'+esc(a.status)+'</span></td><td style="color:#94a3b8">'+date+'</td></tr>';
+    }).join('');
+    document.getElementById('custTable').innerHTML='<table><tr><th>Customer</th><th>Plan</th><th>Status</th><th>Date</th></tr>'+rows+'</table>';
+
+    var segs=(d.segments||[]).map(function(s){
+      var pct=d.kpis.totalCustomers>0?Math.round(s.count/d.kpis.totalCustomers*100):0;
+      return '<div class="seg-row"><div><div class="seg-name">'+esc(s.name)+'</div><div class="seg-count">'+s.count+' customers</div></div><div class="seg-pct">'+pct+'%</div></div>';
+    }).join('');
+    document.getElementById('segments').innerHTML=segs;
+  }).catch(function(){
+    document.getElementById('custTable').innerHTML='<div class="error">Failed to load. <button onclick="loadData()">Retry</button></div>';
+  });
+}
+</script>
+</body>
+</html>

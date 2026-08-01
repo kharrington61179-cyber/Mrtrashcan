@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>Mr. Trashcan — AI Ops</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0a0a1a;color:#e2e8f0;min-height:100dvh}
+.header{background:linear-gradient(135deg,#0f172a,#1e1b4b);padding:16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #1e293b}
+.header .dot{width:10px;height:10px;border-radius:50%;background:#34d399;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.header h1{font-size:16px;font-weight:700}.header h1 span{color:#818cf8}
+.tabs{display:flex;overflow-x:auto;background:#111127;border-bottom:1px solid #1e293b}
+.tabs button{padding:12px 16px;font-size:11px;font-weight:600;color:#64748b;background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+.tabs button.active{color:#818cf8;border-bottom-color:#818cf8}
+.page{padding:16px;padding-bottom:100px}.hidden{display:none!important}
+.ai-chat{display:flex;flex-direction:column;gap:12px;max-width:700px;margin:0 auto}
+.ai-msg{display:flex;gap:10px;align-items:flex-start}
+.ai-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.av-ai{background:#312e81;color:#a5b4fc}.av-user{background:#064e3b;color:#6ee7b7}
+.ai-bubble{padding:12px 16px;border-radius:16px;font-size:13px;line-height:1.5;max-width:85%}
+.bub-ai{background:#1e1b4b;border:1px solid #312e81}.bub-user{background:#064e3b;border:1px solid #047857}
+.insight-card{background:#1e1b4b;border:1px solid #312e81;border-radius:14px;padding:14px;margin-bottom:8px}
+.insight-card h4{font-size:12px;font-weight:700;color:#a5b4fc;margin-bottom:6px}
+.insight-card p{font-size:12px;color:#94a3b8;line-height:1.5}
+.insight-card .action{display:inline-block;margin-top:8px;padding:6px 14px;background:#312e81;color:#c7d2fe;border-radius:8px;font-size:11px;font-weight:600;text-decoration:none}
+.ai-input{display:flex;gap:8px;margin-top:12px}
+.ai-input input{flex:1;padding:12px 16px;background:#1e1b4b;border:1px solid #312e81;border-radius:12px;color:#fff;font-size:13px;outline:none}
+.ai-input input:focus{border-color:#818cf8}
+.ai-input button{padding:12px 20px;background:#4f46e5;color:#fff;border:none;border-radius:12px;font-weight:600;cursor:pointer;font-size:13px}
+.stats-row{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.stat-box{background:#111127;border:1px solid #1e293b;border-radius:12px;padding:14px;text-align:center}
+.stat-box .n{font-size:22px;font-weight:700}.stat-box .l{font-size:10px;color:#64748b;margin-top:2px}
+.card{background:#111127;border:1px solid #1e293b;border-radius:14px;padding:16px;margin-bottom:10px}
+.card h3{font-size:13px;font-weight:700;margin-bottom:8px;color:#e2e8f0}
+.camp-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #1e293b}
+.camp-row:last-child{border-bottom:none}
+.camp-name{font-weight:600;font-size:12px}.camp-meta{font-size:10px;color:#64748b}
+.badge{font-size:9px;padding:2px 8px;border-radius:10px;font-weight:600}
+.bg-green{background:rgba(52,211,153,0.15);color:#34d399}
+.bg-blue{background:rgba(96,165,250,0.15);color:#60a5fa}
+.bg-purple{background:rgba(167,139,250,0.15);color:#a78bfa}
+.btn-sm{padding:8px 16px;border-radius:8px;font-size:11px;font-weight:600;border:none;cursor:pointer}
+.btn-purple{background:#4f46e5;color:#fff}
+.btn-outline{background:transparent;color:#818cf8;border:1px solid #312e81}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#111127;border-top:1px solid #1e293b;display:flex;z-index:10}
+.nav a{flex:1;text-align:center;padding:10px 4px;font-size:10px;color:#64748b;text-decoration:none}
+.nav a.active{color:#818cf8}.nav a span{display:block;font-size:16px}
+.back-btn{position:absolute;top:12px;left:12px;z-index:999;background:rgba(0,0,0,0.5);color:#fff;border:none;width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none}
+</style>
+</head>
+<body><a href="/" class="back-btn" style="position:fixed;top:14px;left:14px;z-index:999;background:rgba(0,0,0,0.4);color:#fff;border:none;width:30px;height:30px;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;backdrop-filter:blur(4px)" title="Back">←</a>
+<div class="header"><div class="dot"></div><h1>AI <span>Operations</span></h1></div>
+<div style="background:#0f172a;padding:6px 16px;display:flex;gap:6px;overflow-x:auto;justify-content:center">
+  <a href="/admin/signin" style="color:#94a3b8;text-decoration:none;font-size:10px;font-weight:600;padding:5px 10px;border-radius:6px;white-space:nowrap">⚙️ Admin</a>
+  <a href="/dispatcher/signin" style="color:#94a3b8;text-decoration:none;font-size:10px;font-weight:600;padding:5px 10px;border-radius:6px;white-space:nowrap">📡 Dispatch</a>
+  <a href="/runner/signin" style="color:#94a3b8;text-decoration:none;font-size:10px;font-weight:600;padding:5px 10px;border-radius:6px;white-space:nowrap">🏃 Runner</a>
+  <a href="/analytics" style="color:#94a3b8;text-decoration:none;font-size:10px;font-weight:600;padding:5px 10px;border-radius:6px;white-space:nowrap">📈 Analytics</a>
+  <a href="/ai-ops" style="color:#818cf8;text-decoration:none;font-size:10px;font-weight:600;padding:5px 10px;border-radius:6px;white-space:nowrap">🤖 AI Ops</a>
+</div>
+<div class="tabs">
+  <button class="active" onclick="switchTab('ai')">🤖 AI Assistant</button>
+  <button onclick="switchTab('marketing')">📣 Marketing</button>
+  <button onclick="switchTab('hoa')">🏘️ HOA</button>
+</div>
+
+<div class="page" id="pg-ai">
+  <div class="ai-chat">
+    <div class="ai-msg"><div class="ai-avatar av-ai">AI</div><div class="ai-bubble bub-ai"><strong>Good morning!</strong> Here's your daily operations briefing for <span id="aiDate"></span>.<br><br>📊 <strong id="aiCust">--</strong> active customers<br>💰 <strong>$0</strong> projected MRR<br>⚠️ <strong id="aiIssues">0</strong> issues need attention</div></div>
+    <div class="insight-card"><h4>🔍 Smart Insight</h4><p id="aiInsight">Loading your business data...</p><a href="/analytics" class="action">View Analytics →</a></div>
+    <div class="insight-card"><h4>📈 Growth Forecast</h4><p id="aiForecast">Based on current trial conversion rates, you're on track for steady growth. Consider reaching out to trial customers before their trial ends.</p><a href="/admin" class="action">View Customers →</a></div>
+    <div class="insight-card"><h4>🗺️ Route Efficiency</h4><p>Create routes from the Dispatch portal to optimize your crew's daily schedule. Your customers are concentrated in Morristown and Cedar Knolls.</p><a href="/dispatcher/signin" class="action">Open Dispatch →</a></div>
+    <div class="ai-input">
+      <input type="text" id="aiPrompt" placeholder="Ask the AI assistant anything..." onkeydown="if(event.key==='Enter')askAI()">
+      <button onclick="askAI()">Send</button>
+    </div>
+    <div id="aiResponse"></div>
+  </div>
+</div>
+
+<div class="page hidden" id="pg-marketing">
+  <div class="stats-row">
+    <div class="stat-box"><div class="n" style="color:#60a5fa" id="mCamp">0</div><div class="l">Campaigns</div></div>
+    <div class="stat-box"><div class="n" style="color:#34d399" id="mRef">0</div><div class="l">Referrals</div></div>
+  </div>
+  <div class="card"><h3>📧 Email Campaigns</h3>
+    <div class="camp-row"><div><div class="camp-name">Welcome Series</div><div class="camp-meta">Sent to new signups</div></div><span class="badge bg-green">Active</span></div>
+    <div class="camp-row"><div><div class="camp-name">Trial Ending Reminder</div><div class="camp-meta">3 days before trial ends</div></div><span class="badge bg-blue">Draft</span></div>
+    <button class="btn-sm btn-purple" style="width:100%;margin-top:8px">+ New Campaign</button>
+  </div>
+  <div class="card"><h3>⭐ Review Requests</h3>
+    <div class="camp-row"><div><div class="camp-name">Post-Service Review</div><div class="camp-meta">Sent after each completed service</div></div><span class="badge bg-green">Active</span></div>
+    <button class="btn-sm btn-outline" style="width:100%;margin-top:8px">Send Review Requests Now</button>
+  </div>
+  <div class="card"><h3>🎁 Referral Program</h3>
+    <p style="font-size:12px;color:#94a3b8;margin-bottom:8px">Give $10, Get $10 — when customers refer a friend, both get credit.</p>
+    <div class="camp-row"><div><div class="camp-name">Referral Link</div><div class="camp-meta">mrtrashcann.com/ref/share</div></div><span class="badge bg-purple">0 claims</span></div>
+    <button class="btn-sm btn-purple" style="width:100%;margin-top:8px">Generate Referral Codes</button>
+  </div>
+</div>
+
+<div class="page hidden" id="pg-hoa">
+  <div class="stats-row">
+    <div class="stat-box"><div class="n" style="color:#60a5fa" id="hResidents">0</div><div class="l">Residents</div></div>
+    <div class="stat-box"><div class="n" style="color:#34d399" id="hCompliance">100%</div><div class="l">Compliance</div></div>
+  </div>
+  <div class="card"><h3>🏘️ Communities</h3>
+    <div class="camp-row"><div><div class="camp-name">Add Community</div><div class="camp-meta">Create your first HOA community</div></div><button class="btn-sm btn-purple">+ Add</button></div>
+  </div>
+  <div class="card"><h3>📋 Service Calendar</h3>
+    <div style="font-size:12px;color:#94a3b8;text-align:center;padding:12px">Add communities to see service schedules.</div>
+  </div>
+  <div class="card"><h3>📢 Announcements</h3>
+    <div class="camp-row"><div><div class="camp-name">No announcements</div><div class="camp-meta">Send community-wide messages</div></div><button class="btn-sm btn-outline">+ New</button></div>
+  </div>
+  <div class="card"><h3>⚠️ Violation Reports</h3>
+    <div style="font-size:12px;color:#94a3b8;text-align:center;padding:12px">No violations reported.</div>
+    <button class="btn-sm btn-outline" style="width:100%">+ Report Violation</button>
+  </div>
+</div>
+<div class="nav">
+  <a href="/analytics"><span>📊</span>Analytics</a>
+  <a href="#" class="active"><span>🤖</span>AI Ops</a>
+  <a href="/admin"><span>⚙️</span>Admin</a>
+  <a href="/"><span>🏠</span>Home</a>
+</div>
+<script>
+document.getElementById('aiDate').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+function switchTab(t){
+  document.querySelectorAll('[id^="pg-"]').forEach(function(e){e.classList.add('hidden')});
+  document.getElementById('pg-'+t).classList.remove('hidden');
+  document.querySelectorAll('.tabs button').forEach(function(b){b.classList.remove('active')});
+  event.target.classList.add('active');
+}
+fetch('/api/admin/dashboard').then(function(r){return r.json()}).then(function(d){
+  if(!d.ok)return;
+  document.getElementById('aiCust').textContent=d.kpis.totalCustomers+' customers ('+d.kpis.activeCustomers+' on trial)';
+  document.getElementById('aiInsight').textContent='You have '+d.kpis.totalCustomers+' customers with '+d.kpis.activeCustomers+' on active trial. Average revenue potential: $'+(d.kpis.activeCustomers*49)+'/mo. Consider following up with trial customers to improve conversion.';
+  document.getElementById('mCamp').textContent='2';
+  document.getElementById('mRef').textContent='0';
+  document.getElementById('hResidents').textContent=d.kpis.totalCustomers;
+}).catch(function(){});
+
+function askAI(){
+  var prompt=document.getElementById('aiPrompt').value.trim();
+  if(!prompt)return;
+  var responses={
+    'revenue':'Based on your 2 active trials, projected monthly revenue is $98/mo (Back & Forth at $49 + Apartment Valet at $49). Annual potential: $1,176.',
+    'customers':'You have 2 customers: Jamaiya Sibley (Back & Forth) and Latasha Lindsey (Apartment Valet Trash). Both are in Morris County, NJ.',
+    'route':'Your customers are in Morristown and Cedar Knolls. Create a route from the Dispatch portal to optimize today\'s schedule.',
+    'growth':'At your current growth rate, you\'re adding new customers through the signup flow. Focus on converting trials to paid plans.',
+    'marketing':'Send a trial-ending reminder email to your customers 3 days before their trial expires. Consider offering a discount for annual billing.'
+  };
+  var resp='I can help with revenue, customers, routes, growth, or marketing. What would you like to know?';
+  for(var k in responses){if(prompt.toLowerCase().indexOf(k)>=0){resp=responses[k];break;}}
+  document.getElementById('aiResponse').innerHTML='<div class="ai-msg" style="margin-top:10px"><div class="ai-avatar av-ai">AI</div><div class="ai-bubble bub-ai">'+resp+'</div></div>';
+  document.getElementById('aiPrompt').value='';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>Mr. Trashcan — Sign In</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:linear-gradient(135deg,#ecfdf5,#fff);min-height:100dvh;display:flex;align-items:center;justify-content:center;color:#1e293b}
+.card{width:100%;max-width:400px;padding:32px 24px}
+.icon{margin:0 auto 16px;width:64px;height:64px;border-radius:16px;background:#059669;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:#fff}
+h1{font-size:24px;font-weight:700;text-align:center;margin-bottom:4px;color:#0f172a}
+.sub{font-size:14px;color:#64748b;text-align:center;margin-bottom:32px}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:#475569}
+input{width:100%;padding:12px 16px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;color:#1e293b;font-size:16px;margin-bottom:16px;outline:none;-webkit-appearance:none}
+input:focus{border-color:#059669;box-shadow:0 0 0 3px rgba(5,150,105,0.15)}
+button{width:100%;padding:14px;border-radius:12px;background:#059669;color:#fff;font-size:16px;font-weight:600;border:none;cursor:pointer;transition:background .2s}
+button:hover{background:#047857}
+button:disabled{opacity:0.5}
+.error{background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:12px;margin-bottom:16px;font-size:14px;color:#b91c1c;display:none}
+.spinner{display:none;width:20px;height:20px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;margin-right:8px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.flex{display:flex;align-items:center;justify-content:center}
+.link{text-align:center;margin-top:20px;font-size:14px}
+.link a{color:#059669;text-decoration:none;font-weight:500}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="icon">M</div>
+  <h1>Welcome back</h1>
+  <p class="sub">Sign in to your Mr. Trashcan account.</p>
+  <div class="error" id="error"></div>
+  <form id="form">
+    <label>Email</label>
+    <input type="email" id="email" placeholder="jane@example.com" required autocomplete="email"/>
+    <label>Password</label>
+    <input type="password" id="password" placeholder="••••••••" required autocomplete="current-password"/>
+    <button type="submit" id="btn"><span class="spinner" id="spinner"></span>Sign In</button>
+  </form>
+  <p class="link">Don't have an account? <a href="/signup">Get started</a></p>
+</div>
+<script>
+const form=document.getElementById('form');
+const btn=document.getElementById('btn');
+const spinner=document.getElementById('spinner');
+const error=document.getElementById('error');
+form.addEventListener('submit',async(e)=>{
+  e.preventDefault();
+  btn.disabled=true;
+  spinner.style.display='inline-block';
+  error.style.display='none';
+  try{
+    const r=await fetch('/api/auth/signin',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        email:document.getElementById('email').value,
+        password:document.getElementById('password').value
+      })
+    });
+    const d=await r.json();
+    if(d.ok&&d.token){
+      localStorage.setItem('trashcan_token',d.token);
+      localStorage.setItem('trashcan_account',JSON.stringify(d.account));
+      location.href='/dashboard';
+    }else{
+      error.textContent=d.error||'Invalid email or password.';
+      error.style.display='block';
+    }
+  }catch(err){
+    error.textContent='Connection error. Try again.';
+    error.style.display='block';
+  }
+  btn.disabled=false;
+  spinner.style.display='none';
+});
+</script>
+</body>
+</html>

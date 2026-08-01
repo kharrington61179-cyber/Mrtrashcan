@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <defs>
+    <linearGradient id="canGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#40916C"/>
+      <stop offset="100%" stop-color="#2D6A4F"/>
+    </linearGradient>
+    <linearGradient id="lidGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#52B788"/>
+      <stop offset="100%" stop-color="#40916C"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Shadow -->
+  <ellipse cx="200" cy="370" rx="110" ry="12" fill="#1B4332" opacity="0.15"/>
+
+  <!-- Lid handle -->
+  <rect x="170" y="52" width="60" height="14" rx="7" fill="#95D5B2" stroke="#2D6A4F" stroke-width="2.5"/>
+
+  <!-- Lid -->
+  <path d="M100 120 L100 70 Q100 55 115 55 L285 55 Q300 55 300 70 L300 120 Z" fill="url(#lidGrad)" stroke="#2D6A4F" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Lid rim highlight -->
+  <rect x="105" y="62" width="190" height="4" rx="2" fill="#74C69D" opacity="0.5"/>
+
+  <!-- Body -->
+  <path d="M105 120 L90 340 Q88 370 118 370 L282 370 Q312 370 310 340 L295 120 Z" fill="url(#canGrad)" stroke="#2D6A4F" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Body highlight -->
+  <path d="M120 130 L108 340 Q107 358 125 358 L155 358 L170 130 Z" fill="#52B788" opacity="0.2"/>
+
+  <!-- Wheelie bin ridges -->
+  <line x1="200" y1="130" x2="200" y2="358" stroke="#1B4332" stroke-width="2.5" opacity="0.15"/>
+  <line x1="240" y1="130" x2="230" y2="358" stroke="#1B4332" stroke-width="2.5" opacity="0.1"/>
+  <line x1="160" y1="130" x2="170" y2="358" stroke="#1B4332" stroke-width="2.5" opacity="0.1"/>
+
+  <!-- Recycle arrows on body -->
+  <g transform="translate(200,240) scale(1.6)" stroke="#1B4332" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.35">
+    <path d="M0,-12 L4,-8 L-4,-8 Z M0,-12 Q10,-12 14,-4" />
+    <path d="M10.4,6 L12,-2 L6,2 Z M10.4,6 Q6,14 -4,12" />
+    <path d="M-10.4,6 L-2,10 L-6,2 Z M-10.4,6 Q-14,-2 -10,-8" />
+  </g>
+
+  <!-- Wheels -->
+  <circle cx="135" cy="358" r="14" fill="#1B4332" stroke="#2D6A4F" stroke-width="2"/>
+  <circle cx="135" cy="358" r="5" fill="#40916C"/>
+  <circle cx="265" cy="358" r="14" fill="#1B4332" stroke="#2D6A4F" stroke-width="2"/>
+  <circle cx="265" cy="358" r="5" fill="#40916C"/>
+
+  <!-- Checkmark smile -->
+  <circle cx="165" cy="195" r="6" fill="#D8F3DC" opacity="0.9"/>
+  <circle cx="235" cy="195" r="6" fill="#D8F3DC" opacity="0.9"/>
+  <path d="M170 225 Q200 260 230 225" stroke="#D8F3DC" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.9"/>
+</svg>

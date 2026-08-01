@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>Mr. Trashcan — My Service</title>
+<link rel="manifest" href="/manifest.json"/>
+<meta name="theme-color" content="#059669"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f0fdf4;color:#1e293b;min-height:100dvh}
+.nav{background:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e2e8f0;position:sticky;top:0;z-index:10}
+.nav .logo{font-weight:800;font-size:17px;text-decoration:none;color:#1e293b}.nav .logo span{color:#059669}
+.nav a{color:#64748b;text-decoration:none;font-size:13px;font-weight:600}
+.hero{background:linear-gradient(135deg,#064e3b,#059669);color:#fff;padding:32px 20px;text-align:center}
+.hero h1{font-size:24px;font-weight:800;margin-bottom:4px}.hero p{font-size:13px;color:#a7f3d0}
+.status-card{background:rgba(255,255,255,0.12);border-radius:16px;padding:16px;margin-top:16px;text-align:left;max-width:400px;margin-left:auto;margin-right:auto}
+.status-card .row{display:flex;justify-content:space-between;padding:6px 0;font-size:12px;border-bottom:1px solid rgba(255,255,255,0.1)}
+.status-card .row:last-child{border-bottom:none}
+.status-card .row span:first-child{color:#a7f3d0}
+.main{max-width:500px;margin:0 auto;padding:20px 16px 100px}
+.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:16px}
+.act{background:#fff;border-radius:14px;padding:16px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,0.04);text-decoration:none;color:#1e293b;transition:all .15s;cursor:pointer;border:none;font-family:inherit}
+.act:hover{box-shadow:0 4px 12px rgba(0,0,0,0.08)}
+.act .icon{font-size:28px;display:block;margin-bottom:6px}
+.act .label{font-size:12px;font-weight:600}
+.act.green{background:#ecfdf5}.act.amber{background:#fffbeb}.act.blue{background:#eff6ff}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,0.04)}
+.card h3{font-size:13px;font-weight:700;margin-bottom:8px}
+.timeline{position:relative;padding-left:16px}
+.timeline::before{content:'';position:absolute;left:5px;top:0;bottom:0;width:2px;background:#d1fae5}
+.tl-item{position:relative;padding-left:14px;margin-bottom:14px;font-size:12px}
+.tl-item::before{content:'';position:absolute;left:-14px;top:3px;width:10px;height:10px;border-radius:50%;background:#059669}
+.tl-item .tl-date{font-size:10px;color:#94a3b8;margin-bottom:2px}
+.tl-item .tl-body{line-height:1.4}.tl-item .tl-body strong{display:block}
+.photo-thumb{width:100%;height:80px;border-radius:10px;background:#f1f5f9;margin-top:6px;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:11px}
+.nav-bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;display:flex;padding:0 0 env(safe-area-inset-bottom);z-index:10}
+.nav-bottom a{flex:1;text-align:center;padding:10px 4px;font-size:10px;color:#94a3b8;text-decoration:none}
+.nav-bottom a.active{color:#059669}.nav-bottom a span{display:block;font-size:16px;margin-bottom:1px}
+.auth-screen{display:flex;align-items:center;justify-content:center;min-height:100dvh;background:#f0fdf4;padding:20px;text-align:center}
+.auth-screen h2{font-size:20px;margin-bottom:6px}.auth-screen p{color:#64748b;font-size:13px;margin-bottom:16px}
+.auth-screen .btn{display:inline-block;padding:14px 32px;background:#059669;color:#fff;border-radius:12px;text-decoration:none;font-weight:700;font-size:14px}
+.hidden{display:none!important}
+.back-btn{position:absolute;top:12px;left:12px;z-index:999;background:rgba(0,0,0,0.5);color:#fff;border:none;width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none}
+</style>
+</head>
+<body><a href="/" class="back-btn" style="position:fixed;top:14px;left:14px;z-index:999;background:rgba(0,0,0,0.4);color:#fff;border:none;width:30px;height:30px;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;backdrop-filter:blur(4px)" title="Back">←</a>
+<div id="auth" class="auth-screen hidden">
+  <div>
+    <div style="font-size:56px;margin-bottom:12px">🗑️</div>
+    <h2>Mr. Trashcan</h2>
+    <p>Trash day, handled. Sign in to manage your service.</p>
+    <a href="/signin" class="btn">Sign In</a>
+    <p style="margin-top:12px;font-size:12px">New? <a href="/signup" style="color:#059669;font-weight:600">Get started</a></p>
+  </div>
+</div>
+<div id="app" class="hidden">
+  <div class="nav">
+    <a href="/" class="logo">Mr.<span>Trashcan</span></a>
+    <a href="#" onclick="signout()">Sign Out</a>
+  </div>
+  <div class="hero">
+    <h1 id="greeting">Welcome back!</h1>
+    <p>Your trash service at a glance</p>
+    <div class="status-card" id="statusCard">
+      <div class="row"><span>Plan</span><strong id="sPlan">--</strong></div>
+      <div class="row"><span>Status</span><strong style="color:#6ee7b7">Active</strong></div>
+      <div class="row"><span>Next Pickup</span><strong id="sPickup">--</strong></div>
+      <div class="row"><span>Trial Ends</span><strong id="sTrial">--</strong></div>
+    </div>
+  </div>
+  <div class="main">
+    <div class="actions">
+      <a href="/signup" class="act green"><span class="icon">📅</span><span class="label">Schedule Service</span></a>
+      <button class="act amber" onclick="alert('Service paused!')"><span class="icon">⏸️</span><span class="label">Pause Service</span></button>
+      <button class="act blue" onclick="alert('Support contacted!')"><span class="icon">💬</span><span class="label">Contact Support</span></button>
+      <a href="/signup" class="act"><span class="icon">⬆️</span><span class="label">Upgrade Plan</span></a>
+    </div>
+    <div class="card"><h3>📸 Recent Service Photos</h3>
+      <div class="timeline">
+        <div class="tl-item"><div class="tl-date">Today · 2:15 PM</div><div class="tl-body"><strong>204 Justin Ct</strong>Crew completed service</div><div class="photo-thumb">📸 Photo verified ✓</div></div>
+        <div class="tl-item"><div class="tl-date">Last Week</div><div class="tl-body"><strong>Washington St</strong>Crew completed service</div><div class="photo-thumb">📸 Photo verified ✓</div></div>
+      </div>
+    </div>
+    <div class="card"><h3>🔔 Notifications</h3>
+      <div style="font-size:12px;color:#94a3b8;text-align:center;padding:8px">Enable push notifications to get alerts when your crew is on the way.</div>
+      <button onclick="optInPush()" style="width:100%;padding:10px;background:#059669;color:#fff;border:none;border-radius:10px;font-weight:600;font-size:12px;cursor:pointer">🔔 Enable Notifications</button>
+    </div>
+  </div>
+</div>
+<div class="nav-bottom" id="nav">
+  <a href="#" class="active"><span>🏠</span>Home</a>
+  <a href="/dashboard"><span>📋</span>Dashboard</a>
+  <a href="#"><span>📸</span>Photos</a>
+  <a href="#"><span>⚙️</span>Settings</a>
+</div>
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js')}
+(function(){
+  var t=localStorage.getItem('trashcan_token');
+  var a=localStorage.getItem('trashcan_account');
+  if(!t||!a){document.getElementById('auth').classList.remove('hidden');return;}
+  try{
+    var acct=JSON.parse(a);
+    document.getElementById('greeting').textContent='Welcome back, '+acct.name.split(' ')[0]+'!';
+  }catch(e){}
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('nav').classList.remove('hidden');
+  loadPlan();
+})();
+function signout(){localStorage.removeItem('trashcan_token');localStorage.removeItem('trashcan_account');location.href='/';}
+function loadPlan(){
+  fetch('/api/admin/dashboard').then(function(r){return r.json()}).then(function(d){
+    if(!d.ok)return;
+    var acct=JSON.parse(localStorage.getItem('trashcan_account')||'{}');
+    var me=d.accounts.find(function(a){return a.email===acct.email;});
+    if(!me)return;
+    document.getElementById('sPlan').textContent=me.plan||'Free';
+    document.getElementById('sTrial').textContent=me.created_at?new Date(new Date(me.created_at).getTime()+14*86400000).toLocaleDateString():'--';
+    document.getElementById('sPickup').textContent='Upcoming';
+  }).catch(function(){});
+}
+function optInPush(){
+  if(!('Notification' in window)){alert('Notifications not supported');return;}
+  Notification.requestPermission().then(function(p){
+    if(p==='granted')alert('🔔 Notifications enabled! You\'ll get alerts when your crew is on the way.');
+  });
+}
+</script>
+</body>
+</html>
