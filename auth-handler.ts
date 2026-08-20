@@ -225,7 +225,7 @@ export default async function handler(req: any, res: any) {
     // STRIPE CHECKOUT — creates a Stripe Checkout Session and returns URL
     // ═══════════════════════════════════════════════════════════════
     if (action === "/api/create-checkout") {
-      const { account_id, plan_slug, billing_cycle, subscription_id } = data;
+      const { account_id, plan_slug, billing_cycle, subscription_id, success_url, cancel_url } = data;
       if (!account_id || !plan_slug) {
         res.statusCode = 400;
         res.setHeader("Content-Type", "application/json");
@@ -258,8 +258,8 @@ export default async function handler(req: any, res: any) {
       // Build form-encoded body for Stripe checkout session
       const params = new URLSearchParams();
       params.set("mode", "subscription");
-      params.set("success_url", `${origin}/signup/success?session_id={CHECKOUT_SESSION_ID}`);
-      params.set("cancel_url", `${origin}/signup`);
+      params.set("success_url", success_url || `${origin}/signup/success?session_id={CHECKOUT_SESSION_ID}`);
+      params.set("cancel_url", cancel_url || `${origin}/signup`);
       params.set("customer_email", email);
       params.set("line_items[0][price]", priceId);
       params.set("line_items[0][quantity]", "1");
